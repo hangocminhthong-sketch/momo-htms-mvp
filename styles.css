@@ -273,15 +273,15 @@ body {
 }
 
 .ios-statusbar {
-  height: 36px;
-  padding: 0 20px;
+  height: 38px;
+  padding: 6px 20px 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   font-size: 13px;
   font-weight: 700;
   position: absolute;
-  top: 22px;
+  top: 0;
   left: 0;
   right: 0;
   z-index: 30;
@@ -1799,9 +1799,442 @@ body {
   50% { box-shadow: 0 0 0 6px rgba(216, 45, 139, 0); }
 }
 
+/* ================= REAL MOMO HTMS COMPONENTS (IMG_6165 - IMG_6178) ================= */
+.brand-grid-3x3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 6px 14px 12px;
+}
+
+.brand-grid-3x3 .brand-tile {
+  min-width: 0;
+  padding: 10px 6px;
+}
+
+.cat-row {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 4px 14px 12px;
+  scrollbar-width: none;
+}
+.cat-row::-webkit-scrollbar { display: none; }
+
+.cat-item {
+  min-width: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+  font-size: 10.5px;
+  color: #1f2937;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cat-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fdf2f8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+  border: 1px solid #fce7f3;
+}
+
+.tt-tabs {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding: 4px 14px 0;
+  border-bottom: 1px solid #ebedf2;
+  scrollbar-width: none;
+}
+.tt-tabs::-webkit-scrollbar { display: none; }
+
+.tt-tab {
+  background: none;
+  border: 0;
+  padding: 8px 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #4b5563;
+  white-space: nowrap;
+  cursor: pointer;
+  border-bottom: 2.5px solid transparent;
+  font-family: inherit;
+}
+.tt-tab.active {
+  color: var(--momo-pink);
+  font-weight: 800;
+  border-bottom-color: var(--momo-pink);
+}
+
+.tt-prod-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.tt-prod-card {
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #f1f5f9;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+}
+
+.tt-prod-thumb {
+  height: 126px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  font-size: 46px;
+}
+
+.tt-prod-badge {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.78);
+  color: #fff;
+}
+
+.tt-prod-info {
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tt-prod-title {
+  font-size: 11.5px;
+  line-height: 1.32;
+  color: #111827;
+  font-weight: 600;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tt-prod-price {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--momo-pink);
+}
+
+.tt-prod-meta {
+  font-size: 10.5px;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tt-prod-meta b {
+  color: #16a34a;
+}
+
+/* Floating Badge "Dán link Săn ngay 1,1 triệu" (IMG_6165) */
+.floating-promo-badge {
+  position: absolute;
+  right: 12px;
+  bottom: 78px;
+  z-index: 26;
+  background: linear-gradient(145deg, #fff5fa, #ffe4f2);
+  border: 1.5px solid #f9a8d4;
+  border-radius: 16px;
+  padding: 8px 10px;
+  text-align: center;
+  box-shadow: 0 8px 22px rgba(216, 45, 139, 0.25);
+  cursor: pointer;
+}
+.fpb-close {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #1f2937;
+  color: #fff;
+  border: 0;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* History Screen (IMG_6171 - IMG_6176) */
+.history-pink-top {
+  background: linear-gradient(180deg, #ffe4f2 0%, #fff4fa 65%, #f5f7f9 100%);
+  padding: 44px 14px 10px;
+}
+
+.hist-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f1f3f5;
+  border-radius: 999px;
+  padding: 9px 14px;
+  margin: 8px 14px 10px;
+}
+.hist-search-box input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  font-size: 12.5px;
+  outline: none;
+  font-family: inherit;
+}
+
+.hist-filter-row {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 0 14px 10px;
+  scrollbar-width: none;
+}
+.hist-filter-row::-webkit-scrollbar { display: none; }
+
+.hist-pill {
+  background: #f1f3f5;
+  border: 1.5px solid transparent;
+  color: #374151;
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  font-family: inherit;
+}
+.hist-pill.active {
+  background: #fff0f7;
+  border-color: var(--momo-pink);
+  color: var(--momo-pink);
+  font-weight: 800;
+}
+
+.hist-order-row {
+  background: #fff;
+  padding: 13px 14px;
+  border-bottom: 1px solid #f1f5f9;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  cursor: pointer;
+}
+.hist-order-row:active { background: #fafafa; }
+
+.hist-order-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex: none;
+  border: 1px solid #f1f5f9;
+}
+
+.hist-order-mid { flex: 1; min-width: 0; }
+.hist-order-mid b { font-size: 13px; color: #111827; display: block; }
+.hist-order-mid small { font-size: 11px; color: #64748b; display: block; margin-top: 2px; }
+
+.hist-48h-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #ecfdf5;
+  color: #16a34a;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2.5px 8px;
+  border-radius: 6px;
+  margin-top: 5px;
+}
+
+.hist-order-right {
+  text-align: right;
+  flex: none;
+}
+.hist-order-right b {
+  font-size: 14px;
+  color: #111827;
+  display: block;
+}
+.hist-status-txt {
+  font-size: 10px;
+  font-weight: 800;
+  margin-top: 3px;
+  display: block;
+}
+
+.hist-empty {
+  text-align: center;
+  padding: 36px 24px 20px;
+}
+
+.hist-info-banner {
+  margin: 12px 14px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #1e3a8a;
+}
+
+/* Order Detail 3-Step Horizontal Stepper (IMG_6172) */
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 0;
+  font-size: 12.5px;
+}
+.detail-row span.lbl { color: #64748b; }
+.detail-row b { color: #111827; }
+
+.h-stepper {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  position: relative;
+  margin: 10px 8px 6px;
+}
+.h-stepper::before {
+  content: '';
+  position: absolute;
+  top: 13px;
+  left: 34px;
+  right: 34px;
+  height: 2px;
+  background: #fbcfe8;
+  z-index: 0;
+}
+.h-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  z-index: 1;
+  width: 33%;
+  text-align: center;
+}
+.h-step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #f3f4f6;
+  color: #9ca3af;
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.h-step.done .h-step-num {
+  background: #f9a8d4;
+  color: #fff;
+}
+.h-step.active .h-step-num {
+  background: var(--momo-pink);
+  color: #fff;
+}
+.h-step small {
+  font-size: 10.5px;
+  color: #6b7280;
+  font-weight: 600;
+}
+.h-step.active small,
+.h-step.done small {
+  color: #374151;
+}
+
+.bonus-yellow-card {
+  border: 1.5px solid #fde68a;
+  background: #fffdf5;
+  border-radius: 14px;
+  padding: 11px 12px;
+  margin-top: 8px;
+}
+
+/* Accordion inside "Dán link sản phẩm" sheet (IMG_6167) */
+.tips-accordion {
+  border-top: 1px solid #f1f5f9;
+  border-bottom: 1px solid #f1f5f9;
+  margin: 10px 0;
+}
+.tips-acc-btn {
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 10px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #111827;
+  cursor: pointer;
+  font-family: inherit;
+}
+.tips-acc-body {
+  padding-bottom: 10px;
+  font-size: 12px;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.blue-tip-box {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: #1e3a8a;
+  line-height: 1.45;
+  margin-bottom: 12px;
+}
+
+/* Real iOS Glassmorphic MoMo Notification (IMG_6169) */
+.os-toast {
+  top: 10px;
+  background: rgba(25, 25, 32, 0.88);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+}
+.os-toast-brand { color: #fff; font-size: 12.5px; }
+.os-toast-body { color: rgba(255, 255, 255, 0.92); font-size: 12px; }
+
 .mobile-only-btn {
   display: none;
-  background: rgba(255, 255, 255, 0.16);
 }
 
 .splash-overlay {

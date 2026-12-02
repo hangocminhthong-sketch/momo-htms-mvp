@@ -1,55 +1,179 @@
 /* ==========================================================================
-   MoMo HTMS Growth MVP — Interactive Prototype
-   Funnel: Unaware (Splash) -> Aware (Home Wallet Strip + Promo) ->
-           First Trial (First-Order Boost + Paste/Share Link) ->
-           Active Habit (Bill-Offset Fund + Missions/Coins + Vouchers)
+   MoMo · Hoàn Tiền Mua Sắm (Real-App Experience)
+   - Persistent state via localStorage
+   - Real Clipboard Paste + Home Search Link Detection
+   - Android PWA Web Share Target + iOS Shortcut (?share_url=)
+   - Pixel-faithful screens: Splash, MoMo Home, HTMS Hub, Dán Link Sheet,
+     Lịch sử hoàn tiền (Filters + Search + Empty Box), Chi tiết hoàn tiền
+     (3-step stepper), Nhiệm vụ Xu & Đổi Voucher, Quỹ Giảm Hóa Đơn, Share Sàn
    ========================================================================== */
 
 (function () {
   'use strict';
 
+  const STORAGE_KEY = 'momo_htms_real_v2';
   const vnd = (n) => Math.round(n).toLocaleString('vi-VN') + 'đ';
   const cbBucket = (n) => (n < 5000 ? '<5k' : n < 20000 ? '5k-20k' : '20k+');
   const billBench = { '4G': 70000, 'Điện': 450000, 'Nước': 180000, 'Internet': 220000 };
 
+  // Register Service Worker for Android PWA Install + Web Share Target
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  const TIKTOK_PRODUCTS = [
+    {
+      id: 'p1',
+      cat: 'Công nghệ',
+      platform: 'TikTok Shop',
+      platformCode: 'tiktok_shop',
+      title: 'Nexsmart Bộ Sạc Nhanh 20W/30W GaN Pro Cáp Silicone Mềm Như...',
+      price: 219000,
+      rate: 3.85,
+      sold: '65.4K',
+      emoji: '🔌',
+      bg: 'linear-gradient(135deg,#e0f2fe,#fce7f3)',
+      badge: 'Mall',
+      url: 'https://vt.tiktok.com/ZS-nexsmart-20w',
+    },
+    {
+      id: 'p2',
+      cat: 'Chăm sóc cá nhân',
+      platform: 'TikTok Shop',
+      platformCode: 'tiktok_shop',
+      title: 'KANS - Hộp Tinh Chất 377 Dưỡng Trắng Da, Giảm Thâm Sạm, Cải T...',
+      price: 133000,
+      rate: 1.93,
+      sold: '113.6K',
+      emoji: '🧴',
+      bg: 'linear-gradient(135deg,#fee2e2,#fff1f2)',
+      badge: 'Official',
+      url: 'https://vt.tiktok.com/ZS-kans-377',
+    },
+    {
+      id: 'p3',
+      cat: 'Chăm sóc cá nhân',
+      platform: 'TikTok Shop',
+      platformCode: 'tiktok_shop',
+      title: '[GMV MAX] Kem Ủ Tóc Serum 180ml/ Mặt Nạ Ủ Tóc 300ml Pantene...',
+      price: 87000,
+      rate: 2.41,
+      sold: '15.3K',
+      emoji: '✨',
+      bg: 'linear-gradient(135deg,#fef3c7,#fffbeb)',
+      badge: 'P&G',
+      url: 'https://vt.tiktok.com/ZS-pantene-180ml',
+    },
+    {
+      id: 'p4',
+      cat: 'Sức khỏe',
+      platform: 'TikTok Shop',
+      platformCode: 'tiktok_shop',
+      title: 'Cà Phê Ủ Lạnh Coldbrew Scafe - 100% Arabica Thượng Hạng...',
+      price: 150000,
+      rate: 3.37,
+      sold: '9.8K',
+      emoji: '☕',
+      bg: 'linear-gradient(135deg,#ffedd5,#fef2f2)',
+      badge: 'Hot',
+      url: 'https://vt.tiktok.com/ZS-scafe-coldbrew',
+    },
+    {
+      id: 'p5',
+      cat: 'Thời trang',
+      platform: 'Shopee',
+      platformCode: 'shopee',
+      title: 'Quần Short REALM OF. Sweatjorts Nỉ Bông Unisex Baggy',
+      price: 506667,
+      rate: 7.7,
+      sold: '328',
+      emoji: '🩳',
+      bg: 'linear-gradient(135deg,#f1f5f9,#e2e8f0)',
+      badge: 'Rẻ Vô Địch',
+      url: 'https://shopee.vn/quan-short-realm-of-i.123.456',
+    },
+    {
+      id: 'p6',
+      cat: 'Thời trang',
+      platform: 'Shopee',
+      platformCode: 'shopee',
+      title: 'Quần Short Lửng Vải Nỉ 2 Da Local Brand VIBEST Unisex',
+      price: 121360,
+      rate: 6.5,
+      sold: '1K+',
+      emoji: '👕',
+      bg: 'linear-gradient(135deg,#ecfdf5,#f0f9ff)',
+      badge: 'Yêu thích',
+      url: 'https://shopee.vn/quan-short-vibest-i.789.101',
+    },
+  ];
+
+  const BRANDS_48H = [
+    { name: 'Shopee', code: 'shopee', rate: '30.00%', bg: '#EE4D2D', sym: 'S' },
+    { name: 'TikTok Shop', code: 'tiktok', rate: '16.66%', bg: '#111111', sym: '♪' },
+    { name: 'Beauty Box', code: 'beauty_d2c', rate: '12.60%', bg: '#1e293b', sym: 'BB', sponsored: true },
+    { name: 'Lazada', code: 'lazada', rate: '35.00%', bg: '#0F146D', sym: 'Laz' },
+    { name: 'Apple Store', code: 'apple', rate: '0.95%', bg: '#18181b', sym: '' },
+    { name: 'Vascara', code: 'vascara', rate: '7.20%', bg: '#be185d', sym: 'V', sponsored: true },
+    { name: 'Tiki', code: 'tiki', rate: '9.00%', bg: '#1A94FF', sym: 'TIKI' },
+    { name: 'FPT Shop', code: 'fpt', rate: '1.09%', bg: '#dc2626', sym: 'FPT' },
+    { name: 'Con Cưng', code: 'concung', rate: '7.30%', bg: '#db2777', sym: 'CC', sponsored: true },
+  ];
+
   const INITIAL_STATE = () => ({
-    root: 'splash', // 'splash' | 'momo-home' | 'htms' | 'ecom-sim'
+    root: 'splash', // 'splash' | 'momo-home' | 'htms' | 'ecom-sim' | 'order-detail'
     htmsTab: 'home', // 'home' | 'missions' | 'history' | 'fund'
-    ecomPlatform: 'shopee', // 'shopee' | 'tiktok'
+    selectedOrderId: null,
+    histFilter: 'all', // 'all' | 'done' | 'pending' | 'rejected' | 'fast48'
+    histQuery: '',
+    showHistInfo: true,
+    showFloatingBadge: true,
+    ttCat: 'Tất cả',
+    tipIdx: 0,
+    ecomPlatform: 'shopee',
     ecomLinked: false,
     hideBalance: true,
-    framing: 'B', // 'A' (VND only) | 'B' (VND + % monthly bill)
+    framing: 'B',
     firstOrderBoostAvailable: true,
-    pendingCashback: 12000,
-    confirmedCashback: 19439,
     appliedToBill: 0,
     billType: '4G',
     billGoal: 70000,
-    autoTuiThanTai: true,
     coins: 250,
     streakDays: 2,
     vouchersOwned: [],
     lastParsedLink: null,
     orders: [
       {
-        id: 'MM-88241',
-        platform: 'Shopee',
-        category: 'Mỹ phẩm & Chăm sóc da',
-        cb: 19439,
-        step: 4,
-        rejected: false,
-        method: 'Thanh toán COD',
-        time: 'Hôm qua · 14:20',
+        id: 'BONUS-NEWUSER-10K',
+        title: 'Mua đơn đầu tiên - MoMo tặng 10k',
+        sub: 'Ưu đãi bạn mới',
+        platform: 'MoMo',
+        platformCode: 'momo',
+        cb: 10000,
+        status: 'done', // 'pending' | 'done' | 'rejected'
+        step: 3, // 1: Đang kiểm tra, 2: Chờ xác nhận, 3: Hoàn tiền
+        fast48h: false,
+        buyTime: '11:50 - 24/11/2026',
+        payoutTime: '11:50 24/11/2026',
+        bonusId: '#NEWUSER_20593990',
+        isGift: true,
       },
       {
-        id: 'MM-89105',
-        platform: 'TikTok Shop',
-        category: 'Gia dụng tiện ích',
-        cb: 12000,
-        step: 2,
-        rejected: false,
-        method: 'Chuyển khoản Ngân hàng',
-        time: 'Hôm nay · 08:15',
+        id: '#2611233Q3DK99A',
+        title: 'Mã đơn: #2611233Q3DK99A',
+        sub: 'Shopee',
+        platform: 'Shopee',
+        platformCode: 'shopee',
+        cb: 9439,
+        status: 'done',
+        step: 3,
+        fast48h: true,
+        buyTime: '17:11 - 23/11/2026',
+        payoutTime: '11:50 24/11/2026',
+        bonusId: '#2611233Q3DK99A_20593990',
+        isGift: false,
       },
     ],
     missions: [
@@ -103,18 +227,52 @@
     logs: [],
   });
 
-  let S = INITIAL_STATE();
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return { ...INITIAL_STATE(), ...parsed, root: 'splash' };
+      }
+    } catch (_) {}
+    return INITIAL_STATE();
+  }
+
+  let S = loadState();
   window.__htmsEvents = S.logs;
+
+  function saveState() {
+    try {
+      const toSave = { ...S, lastParsedLink: null };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+    } catch (_) {}
+  }
+
+  function calcTotals() {
+    let pending = 0;
+    let done = 0;
+    let fast48 = 0;
+    for (const o of S.orders) {
+      if (o.status === 'pending') pending += o.cb;
+      if (o.status === 'done') {
+        done += o.cb;
+        if (o.fast48h) fast48 += o.cb;
+      }
+    }
+    done = Math.max(0, done - S.appliedToBill);
+    return { pending, done, fast48, total: pending + done };
+  }
 
   /* ================= ANALYTICS (ZERO PII / ZERO RAW URL) ================= */
   function track(name, params = {}) {
     const clean = { ts: new Date().toLocaleTimeString('vi-VN', { hour12: false }), name, ...params };
     S.logs.push(clean);
+    if (S.logs.length > 100) S.logs = S.logs.slice(-100);
     window.__htmsEvents = S.logs;
-    renderPresenterPanel();
+    saveState();
   }
 
-  /* ================= SVG ASSETS (MOMO-AUTHENTIC ICONS) ================= */
+  /* ================= SVG ASSETS ================= */
   const SVG = {
     htmsBag: (size = 24) => `
       <svg width="${size}" height="${size}" viewBox="0 0 36 36" fill="none">
@@ -146,13 +304,34 @@
         <path d="M32 50L36 39L40 50L51 54L40 58L36 69L32 58L21 54L32 50Z" fill="#EC4899"/>
         <path d="M174 42L177 34L180 42L188 45L180 48L177 56L174 48L166 45L174 42Z" fill="#A50064"/>
       </svg>`,
+    emptyBox: () => `
+      <svg width="108" height="92" viewBox="0 0 120 100" fill="none">
+        <path d="M34 48C38 22 65 20 74 36" stroke="#7c3aed" stroke-width="3" stroke-dasharray="3 5" stroke-linecap="round"/>
+        <text x="77" y="34" font-size="18">🦋</text>
+        <polygon points="24,48 96,48 88,34 32,34" fill="#f472b6"/>
+        <rect x="24" y="48" width="72" height="42" rx="6" fill="#fce7f3" stroke="#db2777" stroke-width="2.5"/>
+        <rect x="48" y="56" width="24" height="7" rx="3.5" fill="#fff" stroke="#db2777" stroke-width="2"/>
+      </svg>`,
   };
 
-  /* ================= DYNAMIC OS NOTIFICATION TOAST ================= */
+  /* ================= REAL IOS MOMO NOTIFICATION (IMG_6169) ================= */
   let toastTimer = null;
-  function showOsToast(html, durationMs = 6500) {
+  function showMoMoNotification(title, body, durationMs = 6000) {
     const el = document.getElementById('osToast');
-    el.innerHTML = html;
+    el.innerHTML = `
+      <div style="display:flex;gap:10px;align-items:flex-start;">
+        <div style="width:36px;height:36px;border-radius:9px;background:#a50064;color:#fff;font-weight:800;font-size:10px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;">
+          mo<br/>mo
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
+            <b style="font-size:12.5px;color:#fff;">${title}</b>
+            <span style="font-size:10.5px;color:rgba(255,255,255,0.65);">now</span>
+          </div>
+          <div style="font-size:12px;line-height:1.4;color:rgba(255,255,255,0.9);">${body}</div>
+        </div>
+      </div>
+    `;
     el.classList.add('show');
     if (toastTimer) clearTimeout(toastTimer);
     if (durationMs > 0) {
@@ -174,20 +353,38 @@
     document.getElementById('bottomSheet').classList.remove('open');
   }
 
-  /* ================= URL PARSER (F1) ================= */
+  /* ================= REAL URL PARSER ================= */
+  function extractUrl(text) {
+    const m = (text || '').match(/https?:\/\/[^\s]+/i);
+    return m ? m[0] : (text || '').trim();
+  }
+
   function parseProductUrl(raw) {
-    const u = (raw || '').trim().toLowerCase();
+    const cleanUrl = extractUrl(raw);
+    const u = cleanUrl.toLowerCase();
     if (!u) return null;
     if (/shopee\.vn|shp\.ee/.test(u)) {
-      return { platform: 'Shopee', platformCode: 'shopee', live: /live/.test(u) };
+      return { platform: 'Shopee', platformCode: 'shopee', bg: '#EE4D2D', sym: 'S', url: cleanUrl, live: /live/.test(u) };
     }
     if (/tiktok\.com|vt\.tiktok/.test(u)) {
-      return { platform: 'TikTok Shop', platformCode: 'tiktok_shop', live: /live|video/.test(u) };
+      return { platform: 'TikTok Shop', platformCode: 'tiktok_shop', bg: '#111111', sym: '♪', url: cleanUrl, live: /live|video/.test(u) };
+    }
+    if (/lazada\.vn|s\.lazada/.test(u)) {
+      return { platform: 'Lazada', platformCode: 'lazada', bg: '#0F146D', sym: 'Laz', url: cleanUrl, live: false };
+    }
+    if (/tiki\.vn/.test(u)) {
+      return { platform: 'Tiki', platformCode: 'tiki', bg: '#1A94FF', sym: 'T', url: cleanUrl, live: false };
     }
     return { unsupported: true, platformCode: 'unsupported' };
   }
 
-  /* ================= RENDER: SCREEN 0 — SPLASH BANNER (UNAWARE -> AWARE) ================= */
+  function nowFormatted() {
+    const d = new Date();
+    const pad = (x) => String(x).padStart(2, '0');
+    return `${pad(d.getHours())}:${pad(d.getMinutes())} - ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+  }
+
+  /* ================= SCREEN 0: SPLASH BANNER (UNAWARE -> AWARE) ================= */
   function renderSplash() {
     return `
       <div class="splash-screen">
@@ -231,9 +428,9 @@
     `;
   }
 
-  /* ================= RENDER: SCREEN 1 — MOMO HOME (AWARE -> TRIAL) ================= */
+  /* ================= SCREEN 1: MOMO HOME ================= */
   function renderMomoHome() {
-    const totalCb = S.confirmedCashback + S.pendingCashback;
+    const totals = calcTotals();
     const bal = (txt) => (S.hideBalance ? '••••••••' : txt);
 
     const services = [
@@ -256,11 +453,11 @@
         <div class="momo-scroll">
           <div class="momo-lime-header">
             <div class="momo-search-row">
-              <div class="momo-search-pill">
+              <form class="momo-search-pill" onsubmit="event.preventDefault(); App.handleHomeSearch();" style="padding:5px 12px;">
                 <span>🔍</span>
-                <span>Tìm dịch vụ bạn vừa dùng</span>
-              </div>
-              <div class="momo-hdr-icon">🔔<span class="hdr-badge">53</span></div>
+                <input id="homeSearchInput" type="text" placeholder="Tìm dịch vụ hoặc dán link sản phẩm..." style="border:0;background:transparent;outline:none;font-size:12px;width:100%;font-family:inherit;" />
+              </form>
+              <div class="momo-hdr-icon" onclick="App.openSplash()" style="cursor:pointer;" title="Thông báo ưu đãi">🔔<span class="hdr-badge">53</span></div>
               <div class="momo-hdr-icon">💬<span class="hdr-badge">3</span></div>
             </div>
 
@@ -279,7 +476,7 @@
                 <div class="w-col w-col-htms" onclick="App.openFromWalletStrip()">
                   <span class="w-new-pill">NEW</span>
                   <div class="w-title">🛍️ Tổng tiền hoàn</div>
-                  <div class="w-val">${vnd(totalCb)} ›</div>
+                  <div class="w-val">${vnd(totals.total)} ›</div>
                 </div>
 
                 <div class="w-col">
@@ -305,13 +502,13 @@
             </div>
           </div>
 
-          <!-- IN-APP SMALL PROMO BANNER FOR NEW USERS (FIRST-ORDER HIGH RETURN RATE) -->
+          <!-- IN-APP SMALL PROMO BANNER (FIRST-ORDER HIGH RETURN RATE) -->
           <div class="home-mini-promo" onclick="App.openFromHomePromo()">
             <div class="hmp-icon">🎁</div>
             <div class="hmp-text">
-              <span class="hmp-tag">ƯU ĐÃI ĐƠN ĐẦU · RETURN RATE X2</span>
+              <span class="hmp-tag">ƯU ĐÃI BẠN MỚI · HOÀN X2 ĐƠN ĐẦU</span>
               <h4>Thử Hoàn Tiền lần đầu: Nhân đôi hoàn tiền!</h4>
-              <p>Dán link Shopee/TikTok — hoàn đến 30% + 500 Xu</p>
+              <p>Dán link Shopee/TikTok — hoàn nhanh 48h + 500 Xu</p>
             </div>
             <span class="hmp-go">Thử ngay</span>
           </div>
@@ -341,7 +538,7 @@
               </div>
               <div class="sug-item" onclick="App.openPlatformSim('shopee')" style="cursor:pointer;">
                 <div class="sug-ico">📤</div>
-                <span>Share từ Shopee</span>
+                <span>Share từ Sàn</span>
               </div>
               <div class="sug-item">
                 <div class="sug-ico">🏠</div>
@@ -387,7 +584,7 @@
     `;
   }
 
-  /* ================= RENDER: SCREEN 2 — HTMS HUB & SUB-TABS ================= */
+  /* ================= SCREEN 2: HTMS HUB & SUB-TABS ================= */
   function renderHTMS() {
     let body = '';
     if (S.htmsTab === 'home') body = renderHTMSHomeTab();
@@ -398,6 +595,16 @@
     return `
       <div class="htms-wrap">
         <div class="htms-scroll">${body}</div>
+
+        ${
+          S.htmsTab === 'home' && S.showFloatingBadge
+            ? `<div class="floating-promo-badge" onclick="App.handlePasteInput(true)">
+                <button class="fpb-close" onclick="event.stopPropagation(); App.hideFloatingBadge()">×</button>
+                <div style="font-size:10.5px;font-weight:800;color:#111827;line-height:1.25;">Dán link<br/>Săn ngay</div>
+                <div style="background:#d82d8b;color:#fff;font-size:11px;font-weight:800;padding:2px 6px;border-radius:6px;margin-top:3px;">1,1 triệu</div>
+              </div>`
+            : ''
+        }
 
         <nav class="htms-bottom-nav">
           <button class="hbn-btn ${S.htmsTab === 'home' ? 'active' : ''}" onclick="App.goHTMS('home')">
@@ -427,8 +634,12 @@
   }
 
   function renderHTMSHomeTab() {
-    const totalExpected = S.confirmedCashback + S.pendingCashback;
-    const pctGoal = Math.min(100, Math.round((S.confirmedCashback / S.billGoal) * 100));
+    const totals = calcTotals();
+    const tips = [
+      '🤑 Hoàn nhanh 48h khi mua sắm Tiktok Shop & Shopee với mọi phương thức thanh toán',
+      '📌 Nhớ nha: mua qua livestream/video không được hoàn tiền.',
+    ];
+    const filteredProds = S.ttCat === 'Tất cả' ? TIKTOK_PRODUCTS : TIKTOK_PRODUCTS.filter((p) => p.cat === S.ttCat);
 
     return `
       <div class="htms-mint-top">
@@ -438,7 +649,8 @@
             <span>Hoàn tiền mua sắm</span>
           </button>
           <div class="htms-top-tools">
-            <button class="htms-tool-pill" onclick="App.goHTMS('missions')">🪙 ${S.coins} Xu</button>
+            <button class="htms-tool-pill" onclick="App.goHTMS('missions')">🪙 ${S.coins}</button>
+            <button class="htms-tool-pill" onclick="App.goRoot('momo-home')">🏠</button>
           </div>
         </div>
 
@@ -449,115 +661,348 @@
           <div style="font-size:38px;flex:none;">🛒✨</div>
         </div>
 
-        <!-- LINK PASTE CARD (MATCHES IMG 3) -->
+        <!-- EXACT PASTE CARD (IMG_6177 & IMG_6178) -->
         <div class="htms-paste-card">
           <div class="paste-input-row">
             <span>🔗</span>
-            <input id="htmsLinkInput" type="text" placeholder="Dán link sản phẩm Shopee / TikTok..." />
-            <button class="btn-paste-pink" onclick="App.handlePasteInput()">📋 Dán</button>
+            <input id="htmsLinkInput" type="text" placeholder="Dán link sản phẩm" onkeydown="if(event.key==='Enter') App.handlePasteInput(false)" />
+            <button class="btn-paste-pink" onclick="App.handlePasteInput(true)">📋 Dán</button>
           </div>
 
           <div class="supported-row">
             <span>Hỗ trợ dán link từ:</span>
             <div class="plat-icons">
               <span class="p-badge" style="background:#111;">♪</span>
-              <span class="p-badge" style="background:#0F146D;">L</span>
+              <span class="p-badge" style="background:#0F146D;">Laz</span>
               <span class="p-badge" style="background:#EE4D2D;">S</span>
               <span class="p-badge" style="background:#1A94FF;">T</span>
             </div>
           </div>
 
-          <div class="quick-sample-chips">
-            <button class="sample-chip" onclick="App.checkLink('https://shopee.vn/kem-chong-nang-i.123.456')">Thử link Shopee</button>
-            <button class="sample-chip" onclick="App.checkLink('https://vt.tiktok.com/ZS-gia-dung')">Thử link TikTok</button>
-            <button class="sample-chip" onclick="App.checkLink('https://vt.tiktok.com/live/abc')">Thử livestream</button>
-            <button class="sample-chip" onclick="App.openPlatformSim('shopee')" style="background:#dcfce7;color:#15803d;border-color:#86efac;">⚡ Share ngay trên Sàn</button>
-          </div>
-
-          <div class="htms-48h-note">
-            🤑 <b>Hoàn nhanh 48h</b> khi mua sắm TikTok Shop &amp; Shopee với <b>mọi phương thức thanh toán</b> (COD, Bank, Ví).
+          <div class="htms-48h-note" onclick="App.nextTip()" style="cursor:pointer;">
+            ${tips[S.tipIdx % tips.length]}
           </div>
         </div>
       </div>
 
-      <!-- PINK WAVY SUMMARY CARD (MATCHES IMG 3) -->
+      <!-- PINK WAVY SUMMARY CARD (IMG_6162) -->
       <div class="cb-summary-card">
         <div class="cb-sum-top" onclick="App.goHTMS('history')" style="cursor:pointer;">
           <div class="cb-sum-head">
             <strong>🔍 Tổng tiền hoàn dự kiến</strong>
-            <span class="cb-sum-total">${vnd(totalExpected)} ›</span>
+            <span class="cb-sum-total">${vnd(totals.total)} ›</span>
           </div>
           <div class="cb-split">
             <div class="cb-split-col">
               <small>Tiền chờ xác nhận</small>
-              <b>${vnd(S.pendingCashback)}</b>
+              <b>${vnd(totals.pending)}</b>
             </div>
             <div class="cb-split-col">
               <small>Tiền đã hoàn</small>
-              <b>${vnd(S.confirmedCashback)}</b>
+              <b>${vnd(totals.done)}</b>
             </div>
           </div>
         </div>
         <div class="cb-tui-bar" onclick="App.goHTMS('fund')">
           <span>🧧 Thêm tiền lời khi hoàn tiền về Túi</span>
-          <span class="try-link">Thử ngay ›</span>
+          <span class="try-link">Thử ngay</span>
         </div>
       </div>
 
-      <!-- BILL-OFFSET PROGRESS CARD (CORE HABIT DRIVER) -->
-      <div class="htms-card" style="background:linear-gradient(135deg,#fff0f7,#fff);border-color:#fbcfe8;">
-        <div class="htms-card-head">
-          <h3>💡 Quỹ Giảm Hóa Đơn ${S.billType}</h3>
-          <span style="font-size:11px;font-weight:800;color:#d82d8b;">${pctGoal}% mục tiêu</span>
-        </div>
-        <p style="font-size:12px;color:#475569;">
-          Đã tích <b>${vnd(S.confirmedCashback)}</b> / ${vnd(S.billGoal)} — còn thiếu <b>${vnd(Math.max(0, S.billGoal - S.confirmedCashback))}</b> để giảm hóa đơn ${S.billType} tháng này.
-        </p>
-        <div class="prog-track"><div class="prog-fill" style="width:${pctGoal}%;"></div></div>
-        <div style="display:flex;gap:8px;margin-top:8px;">
-          <button class="btn-secondary" style="padding:7px;font-size:11.5px;" onclick="App.goHTMS('fund')">Chỉnh mục tiêu</button>
-          <button class="btn-primary" style="padding:7px;font-size:11.5px;" onclick="App.goHTMS('missions')">🎯 Làm nhiệm vụ +Xu</button>
-        </div>
-      </div>
-
-      <!-- 48H BRAND CAROUSEL + SPONSORED BRANDS -->
-      <div style="padding:6px 14px 4px;display:flex;justify-content:space-between;align-items:center;">
+      <!-- 3x3 BRAND GRID: HOÀN NHANH CHỈ TRONG 48H (IMG_6165) -->
+      <div style="padding:8px 14px 2px;display:flex;justify-content:space-between;align-items:center;">
         <div>
           <div style="font-size:14.5px;font-weight:800;">⏱️ Hoàn nhanh chỉ trong 48H</div>
-          <div style="font-size:11px;color:#64748b;">Các thương hiệu đặc quyền &amp; tài trợ trực tiếp</div>
+          <div style="font-size:11px;color:#64748b;">Các thương hiệu đặc quyền hoàn nhanh nhất thị trường</div>
+        </div>
+        <span style="color:#d82d8b;font-weight:800;">›</span>
+      </div>
+
+      <div class="brand-grid-3x3">
+        ${BRANDS_48H.map(
+          (b) => `
+          <div class="brand-tile" onclick="${
+            b.code === 'shopee' || b.code === 'tiktok'
+              ? `App.openPlatformSim('${b.code}')`
+              : b.sponsored
+              ? `App.clickSponsoredBrand('${b.code}')`
+              : `App.openBrandQuickLink('${b.name}', '${b.code}', '${b.rate}')`
+          }">
+            <span class="brand-48h">Hoàn 48H</span>
+            <div class="brand-logo-box" style="background:${b.bg};">${b.sym}</div>
+            <b>${b.name}</b>
+            <small>Hoàn đến ${b.rate}</small>
+          </div>
+        `
+        ).join('')}
+      </div>
+
+      <!-- DANH MỤC THƯƠNG HIỆU (IMG_6165) -->
+      <div style="padding:6px 14px 4px;display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:14.5px;font-weight:800;">Danh mục thương hiệu</div>
+        <span style="color:#d82d8b;font-weight:800;">›</span>
+      </div>
+      <div class="cat-row">
+        <div class="cat-item" onclick="App.openPlatformSim('shopee')"><div class="cat-circle">🛒</div><span>Thương Mại Điện Tử</span></div>
+        <div class="cat-item" onclick="App.clickSponsoredBrand('travel')"><div class="cat-circle">🧳</div><span>Du Lịch - Đi Lại</span></div>
+        <div class="cat-item" onclick="App.setTTCat('Công nghệ')"><div class="cat-circle">💻</div><span>Điện Tử</span></div>
+        <div class="cat-item" onclick="App.setTTCat('Chăm sóc cá nhân')"><div class="cat-circle">💄</div><span>Làm Đẹp - Sức Khoẻ</span></div>
+        <div class="cat-item" onclick="App.setTTCat('Thời trang')"><div class="cat-circle">👗</div><span>Thời Trang</span></div>
+      </div>
+
+      <!-- SẢN PHẨM TIKTOK SHOP CHO BẠN (IMG_6166) -->
+      <div style="padding:8px 14px 4px;display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:14.5px;font-weight:800;">🛍️ Sản phẩm TikTok Shop cho bạn</div>
+        <span style="color:#d82d8b;font-weight:800;">›</span>
+      </div>
+      <div class="tt-tabs">
+        ${['Tất cả', 'Thời trang', 'Chăm sóc cá nhân', 'Công nghệ', 'Sức khỏe']
+          .map((c) => `<button class="tt-tab ${S.ttCat === c ? 'active' : ''}" onclick="App.setTTCat('${c}')">${c}</button>`)
+          .join('')}
+      </div>
+      <div class="tt-prod-grid">
+        ${filteredProds
+          .map(
+            (p) => `
+          <div class="tt-prod-card" onclick="App.openProductSheet('${p.id}')">
+            <div class="tt-prod-thumb" style="background:${p.bg};">
+              <span class="tt-prod-badge">${p.badge}</span>
+              <span>${p.emoji}</span>
+            </div>
+            <div class="tt-prod-info">
+              <div class="tt-prod-title">${p.title}</div>
+              <div class="tt-prod-price">${vnd(p.price)}</div>
+              <div class="tt-prod-meta"><span>Hoàn <b>${p.rate.toFixed(2)}%</b></span><span>|</span><span>Đã bán ${p.sold}</span></div>
+            </div>
+          </div>
+        `
+          )
+          .join('')}
+      </div>
+    `;
+  }
+
+  /* ================= EXACT LỊCH SỬ HOÀN TIỀN (IMG_6171 - IMG_6176) ================= */
+  function renderHTMSHistoryTab() {
+    const totals = calcTotals();
+    const q = S.histQuery.trim().toLowerCase();
+    const list = S.orders.filter((o) => {
+      if (S.histFilter === 'done' && o.status !== 'done') return false;
+      if (S.histFilter === 'pending' && o.status !== 'pending') return false;
+      if (S.histFilter === 'rejected' && o.status !== 'rejected') return false;
+      if (S.histFilter === 'fast48' && !o.fast48h) return false;
+      if (q && !(o.id.toLowerCase().includes(q) || o.title.toLowerCase().includes(q) || o.platform.toLowerCase().includes(q))) {
+        return false;
+      }
+      return true;
+    });
+
+    const filters = [
+      { id: 'all', label: 'Tất cả' },
+      { id: 'done', label: 'Đã hoàn' },
+      { id: 'pending', label: 'Chờ xác nhận' },
+      { id: 'rejected', label: 'Bị từ chối' },
+      { id: 'fast48', label: 'Hoàn Nhanh 48H' },
+    ];
+
+    return `
+      <div class="history-pink-top">
+        <div class="htms-nav-bar">
+          <button class="htms-back" onclick="App.goHTMS('home')">
+            <span class="htms-back-circle">←</span>
+            <span>Lịch sử hoàn tiền</span>
+          </button>
+          <div class="htms-top-tools">
+            <button class="htms-tool-pill" onclick="App.goRoot('momo-home')">🏠</button>
+          </div>
+        </div>
+
+        <div class="cb-summary-card" style="margin:6px 0 0;">
+          <div class="cb-sum-top">
+            <div class="cb-sum-head">
+              <strong>🔍 Tổng tiền hoàn dự kiến ⓘ</strong>
+              <span class="cb-sum-total">${vnd(totals.total)}</span>
+            </div>
+            <div style="border-top:1px dashed #f9a8d4;padding-top:8px;font-size:12.5px;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                <span style="color:#475569;">Tiền chờ xác nhận</span>
+                <b>${vnd(totals.pending)}</b>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+                <span style="color:#475569;">Tiền đã hoàn</span>
+                <b>${vnd(totals.done)}</b>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#16a34a;font-weight:700;">
+                <span>⚡ Hoàn Nhanh 48H</span>
+                <span>${vnd(totals.fast48)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="cb-tui-bar" onclick="App.goHTMS('fund')">
+            <span>🧧 Thêm tiền lời khi hoàn tiền về Túi</span>
+            <span class="try-link">Thử ngay</span>
+          </div>
         </div>
       </div>
 
-      <div class="brand-carousel">
-        <div class="brand-tile" onclick="App.openPlatformSim('shopee')">
-          <span class="brand-48h">Hoàn 48H</span>
-          <div class="brand-logo-box" style="background:#EE4D2D;">S</div>
-          <b>Shopee</b>
-          <small>Hoàn đến 30.00%</small>
-        </div>
-        <div class="brand-tile" onclick="App.openPlatformSim('tiktok')">
-          <span class="brand-48h">Hoàn 48H</span>
-          <div class="brand-logo-box" style="background:#111;">♪</div>
-          <b>TikTok Shop</b>
-          <small>Hoàn đến 16.66%</small>
-        </div>
-        <div class="brand-tile" onclick="App.clickSponsoredBrand('beauty_d2c')">
-          <span class="brand-48h" style="background:#0d9488;">Tài trợ</span>
-          <div class="brand-logo-box" style="background:#1e293b;">BB</div>
-          <b>Beauty Box</b>
-          <small>Hoàn thẳng 12%</small>
-        </div>
-        <div class="brand-tile" onclick="App.clickSponsoredBrand('fnb_o2o')">
-          <span class="brand-48h" style="background:#0d9488;">Tài trợ</span>
-          <div class="brand-logo-box" style="background:#b91c1c;">HL</div>
-          <b>Highlands O2O</b>
-          <small>Voucher 25K</small>
+      <div style="padding:10px 14px 2px;font-size:14px;font-weight:800;">Lịch sử hoàn tiền ⓘ</div>
+
+      <div class="hist-search-box">
+        <span>🔍</span>
+        <input id="histSearchInput" type="text" value="${S.histQuery}" placeholder="Nhập mã đơn hàng để tìm kiếm" oninput="App.setHistQuery(this.value)" />
+      </div>
+
+      <div class="hist-filter-row">
+        ${filters
+          .map((f) => `<button class="hist-pill ${S.histFilter === f.id ? 'active' : ''}" onclick="App.setHistFilter('${f.id}')">${f.label}</button>`)
+          .join('')}
+      </div>
+
+      ${
+        list.length
+          ? list
+              .map((o) => {
+                const stColor = o.status === 'done' ? '#16a34a' : o.status === 'rejected' ? '#dc2626' : '#d97706';
+                const stText = o.status === 'done' ? 'ĐÃ HOÀN' : o.status === 'rejected' ? 'BỊ TỪ CHỐI' : 'CHỜ XÁC NHẬN';
+                const icoBg = o.isGift ? '#fdf2f8' : o.platformCode === 'shopee' ? '#fff7ed' : '#f1f5f9';
+                const icoSym = o.isGift ? '🎁' : o.platformCode === 'shopee' ? '🛍️' : '♪';
+                return `
+                  <div class="hist-order-row" onclick="App.openOrderDetail('${o.id}')">
+                    <div class="hist-order-ico" style="background:${icoBg};">${icoSym}</div>
+                    <div class="hist-order-mid">
+                      <b>${o.title}</b>
+                      <small><span style="${o.isGift ? 'color:#d82d8b;font-weight:700;' : ''}">${o.sub}</span> | ${o.buyTime}</small>
+                      ${o.fast48h ? `<span class="hist-48h-pill">⚡ Hoàn nhanh 48h với MoMo</span>` : ''}
+                    </div>
+                    <div class="hist-order-right">
+                      <b>+${vnd(o.cb)}</b>
+                      <span class="hist-status-txt" style="color:${stColor};">${stText}</span>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')
+          : `<div class="hist-empty">
+              ${SVG.emptyBox()}
+              <div style="font-size:13.5px;font-weight:700;color:#1f2937;margin-top:8px;">Bạn chưa có giao dịch</div>
+              <div style="font-size:11.5px;color:#64748b;margin-top:3px;">Các đơn hàng thuộc mục này sẽ hiển thị tại đây.</div>
+            </div>`
+      }
+
+      ${
+        S.showHistInfo
+          ? `<div class="hist-info-banner">
+              <span>ℹ️</span>
+              <span style="flex:1;">Trong 48 giờ sau khi thanh toán, đơn hàng bạn đã mua từ Hoàn Tiền Mua Sắm sẽ được ghi nhận và hiển thị trạng thái hoàn tiền tại đây.</span>
+              <button style="background:none;border:0;color:#1e3a8a;font-weight:800;cursor:pointer;" onclick="App.hideHistInfo()">✕</button>
+            </div>`
+          : ''
+      }
+    `;
+  }
+
+  /* ================= EXACT CHI TIẾT HOÀN TIỀN (IMG_6172) ================= */
+  function renderOrderDetail() {
+    const o = S.orders.find((x) => x.id === S.selectedOrderId) || S.orders[0];
+    if (!o) return renderHTMS();
+    const stPillBg = o.status === 'done' ? '#dcfce7;color:#16a34a' : o.status === 'rejected' ? '#fee2e2;color:#dc2626' : '#fef3c7;color:#b45309';
+    const stLabel = o.status === 'done' ? 'Đã hoàn' : o.status === 'rejected' ? 'Bị từ chối' : 'Chờ xác nhận';
+
+    return `
+      <div class="htms-wrap">
+        <div class="htms-scroll" style="padding-bottom:30px;">
+          <div class="history-pink-top">
+            <div class="htms-nav-bar">
+              <button class="htms-back" onclick="App.goHTMS('history')">
+                <span class="htms-back-circle">←</span>
+                <span>Chi tiết hoàn tiền</span>
+              </button>
+              <div class="htms-top-tools">
+                <button class="htms-tool-pill" onclick="App.goRoot('momo-home')">🏠</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="htms-card" style="margin-top:4px;">
+            <div style="display:flex;align-items:center;gap:11px;padding-bottom:10px;border-bottom:1px solid #f1f5f9;">
+              <div class="hist-order-ico" style="background:${o.platformCode === 'shopee' ? '#EE4D2D;color:#fff' : '#111;color:#fff'};font-weight:800;">
+                ${o.isGift ? '🎁' : o.platformCode === 'shopee' ? 'S' : '♪'}
+              </div>
+              <div>
+                <div style="font-size:12px;color:#475569;">${o.title}</div>
+                <div style="font-size:19px;font-weight:800;color:#111827;">${vnd(o.cb)}</div>
+              </div>
+            </div>
+
+            <div class="detail-row">
+              <span class="lbl">Trạng thái</span>
+              <span style="padding:3px 12px;border-radius:99px;font-size:11.5px;font-weight:800;background:${stPillBg};">${stLabel}</span>
+            </div>
+            <div class="detail-row">
+              <span class="lbl">Thời gian mua</span>
+              <b>${o.buyTime}</b>
+            </div>
+            <div class="detail-row">
+              <span class="lbl">Thời gian hoàn tiền</span>
+              <b>${o.payoutTime || 'Dự kiến trong 48h'}</b>
+            </div>
+            <div class="detail-row">
+              <span class="lbl">Mã đơn hàng</span>
+              <b style="cursor:pointer;" onclick="App.copyText('${o.id}')">${o.id} 📋</b>
+            </div>
+          </div>
+
+          <!-- 3-STEP HORIZONTAL PINK STEPPER (IMG_6172) -->
+          <div class="htms-card">
+            <div class="h-stepper">
+              <div class="h-step ${o.step >= 1 ? (o.step === 1 ? 'active' : 'done') : ''}">
+                <div class="h-step-num">1</div>
+                <small>Đang kiểm tra</small>
+              </div>
+              <div class="h-step ${o.step >= 2 ? (o.step === 2 ? 'active' : 'done') : ''}">
+                <div class="h-step-num">2</div>
+                <small>Chờ xác nhận</small>
+              </div>
+              <div class="h-step ${o.step >= 3 ? 'active' : ''}">
+                <div class="h-step-num">3</div>
+                <small>Hoàn tiền</small>
+              </div>
+            </div>
+
+            <div style="font-size:14px;font-weight:800;margin-top:14px;">Chi tiết giao dịch</div>
+            <div class="bonus-yellow-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <b style="font-size:12.5px;">🎟️ Bonus thương hiệu</b>
+                <span style="padding:2px 10px;border-radius:99px;font-size:11px;font-weight:800;background:${stPillBg};">${stLabel}</span>
+              </div>
+              <div style="font-size:12px;color:#d82d8b;font-weight:700;margin-bottom:6px;">Mã bonus: ${o.bonusId} ›</div>
+              <div class="detail-row" style="padding:4px 0;">
+                <span class="lbl">Tiền hoàn</span>
+                <b>${vnd(o.cb)}</b>
+              </div>
+              <div class="detail-row" style="padding:4px 0;">
+                <span class="lbl">Hoàn về</span>
+                <b style="display:inline-flex;align-items:center;gap:5px;">
+                  <span style="background:#a50064;color:#fff;font-size:8px;padding:2px 4px;border-radius:4px;">momo</span> Ví MoMo
+                </b>
+              </div>
+            </div>
+
+            ${
+              o.status === 'pending'
+                ? `<div style="display:flex;gap:8px;margin-top:12px;">
+                    <button class="btn-primary" style="padding:9px;font-size:12px;" onclick="App.confirmOrderPayout('${o.id}')">Cập nhật trạng thái đã hoàn</button>
+                    <button class="btn-secondary" style="padding:9px;font-size:12px;width:auto;" onclick="App.disputeOrder('${o.id}')">Báo cáo thiếu đơn</button>
+                  </div>`
+                : ''
+            }
+          </div>
         </div>
       </div>
     `;
   }
 
-  /* ================= RENDER: MISSIONS & VOUCHER STORE (LAPSED -> ACTIVE) ================= */
+  /* ================= MISSIONS & VOUCHER STORE ================= */
   function renderHTMSMissionsTab() {
     return `
       <div class="htms-mint-top" style="padding-bottom:8px;">
@@ -585,7 +1030,6 @@
       <div class="htms-card">
         <div class="htms-card-head">
           <h3>🎯 Nhiệm vụ nhận Xu</h3>
-          <span style="font-size:11px;color:#16a34a;font-weight:700;">Lapsed → Thường xuyên</span>
         </div>
         ${S.missions
           .map((m) => {
@@ -652,90 +1096,10 @@
     `;
   }
 
-  /* ================= RENDER: ORDER TRUST TIMELINE (F2) ================= */
-  function renderHTMSHistoryTab() {
-    const stepLabels = [
-      'Đã ghi nhận lượt bấm từ MoMo',
-      'Sàn đã ghi nhận đơn hàng (chờ duyệt)',
-      'Đang chờ hết hạn đổi trả',
-      'Tiền thật đã về Ví MoMo',
-    ];
-
-    return `
-      <div class="htms-mint-top" style="padding-bottom:8px;">
-        <div class="htms-nav-bar">
-          <button class="htms-back" onclick="App.goHTMS('home')">
-            <span class="htms-back-circle">←</span>
-            <span>Lịch sử &amp; Theo dõi đơn</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="htms-card" style="background:#f0fdf4;border-color:#bbf7d0;">
-        <div style="font-size:12px;color:#166534;line-height:1.45;">
-          🛡️ <b>Minh bạch ghi nhận 4 bước:</b> Mọi đơn share/dán link từ MoMo đều tạo mã theo dõi ngay lập tức, loại bỏ nỗi lo mất đơn.
-        </div>
-      </div>
-
-      ${S.orders
-        .map(
-          (o, idx) => `
-        <div class="htms-card">
-          <div class="htms-card-head">
-            <div>
-              <h3>${o.platform} · ${vnd(o.cb)}</h3>
-              <div style="font-size:11px;color:#64748b;">${o.category} · ${o.method} · ${o.time}</div>
-            </div>
-            <span style="font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px;background:${
-              o.rejected ? '#fee2e2;color:#b91c1c' : o.step >= 4 ? '#dcfce7;color:#15803d' : '#fef3c7;color:#b45309'
-            };">
-              ${o.rejected ? 'Bị từ chối' : o.step >= 4 ? 'Đã hoàn về Ví' : 'Đang theo dõi'}
-            </span>
-          </div>
-
-          <div style="margin:6px 0;">
-            ${stepLabels
-              .map((lbl, k) => {
-                const cls = o.rejected
-                  ? k === o.step - 1
-                    ? 'rej'
-                    : k < o.step - 1
-                    ? 'done'
-                    : ''
-                  : k < o.step
-                  ? 'done'
-                  : k === o.step
-                  ? 'cur'
-                  : '';
-                const sym = cls === 'done' ? '✓' : cls === 'rej' ? '!' : k + 1;
-                return `<div class="tl-step ${cls}"><span class="tl-dot">${sym}</span><span>${lbl}</span></div>`;
-              })
-              .join('')}
-          </div>
-
-          ${
-            o.rejected
-              ? `<div style="background:#fef2f2;padding:8px 10px;border-radius:10px;font-size:11.5px;color:#991b1b;margin-top:6px;">
-                  Lý do từ chối: Đơn hàng bị hủy hoặc người mua chuyển sang link livestream khác trước khi thanh toán.
-                </div>
-                <button class="btn-secondary" style="margin-top:8px;" onclick="App.disputeOrder(${idx})">📩 Báo cáo thiếu đơn (1 chạm)</button>`
-              : o.step < 4
-              ? `<div style="display:flex;gap:6px;margin-top:8px;">
-                  <button class="pill-btn active" style="flex:1;" onclick="App.advanceOrder(${idx})">▶ Tua bước kế (Demo)</button>
-                  <button class="pill-btn" onclick="App.rejectOrder(${idx})">Mô phỏng từ chối</button>
-                </div>`
-              : ''
-          }
-        </div>
-      `
-        )
-        .join('')}
-    `;
-  }
-
-  /* ================= RENDER: BILL-OFFSET FUND (F3) ================= */
+  /* ================= QUỸ GIẢM HÓA ĐƠN ================= */
   function renderHTMSFundTab() {
-    const pct = Math.min(100, Math.round((S.confirmedCashback / S.billGoal) * 100));
+    const totals = calcTotals();
+    const pct = Math.min(100, Math.round((totals.done / S.billGoal) * 100));
     return `
       <div class="htms-mint-top" style="padding-bottom:8px;">
         <div class="htms-nav-bar">
@@ -753,8 +1117,8 @@
         </div>
         <div class="prog-track"><div class="prog-fill" style="width:${pct}%;"></div></div>
         <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:10px;">
-          <span>Đã về ví: <b>${vnd(S.confirmedCashback)}</b></span>
-          <span>Đang chờ: <b>${vnd(S.pendingCashback)}</b></span>
+          <span>Đã về ví: <b>${vnd(totals.done)}</b></span>
+          <span>Đang chờ: <b>${vnd(totals.pending)}</b></span>
         </div>
 
         <div style="font-size:11.5px;font-weight:700;margin-bottom:6px;">1. Chọn hóa đơn muốn giảm hàng tháng:</div>
@@ -772,7 +1136,7 @@
         </div>
 
         <button class="btn-primary" onclick="App.applyBillFund()">
-          ⚡ Dùng ${vnd(Math.min(S.confirmedCashback, S.billGoal))} trừ vào hóa đơn ${S.billType}
+          ⚡ Dùng ${vnd(Math.min(totals.done, S.billGoal))} trừ vào hóa đơn ${S.billType}
         </button>
         <p style="font-size:11px;color:#64748b;margin-top:8px;line-height:1.4;">
           🔓 <b>Không khóa tiền:</b> Tiền hoàn nằm trực tiếp trong Ví MoMo (hoặc sinh lời tại Túi Thần Tài), bạn vẫn có thể rút/tiêu bất kỳ lúc nào. Đã giảm tổng cộng: <b>${vnd(S.appliedToBill)}</b>.
@@ -781,27 +1145,12 @@
     `;
   }
 
-  /* ================= RENDER: SCREEN 3 — SHOPEE / TIKTOK SHARE-SHEET SIMULATOR ================= */
+  /* ================= SHARE TỪ SHOPEE / TIKTOK SHOP (IMG_6170 + IMG_6169) ================= */
   function renderEcomSim() {
     const isShopee = S.ecomPlatform === 'shopee';
-    const prod = isShopee
-      ? {
-          name: 'Kem Chống Nắng Anessa Perfect UV Skincare Milk 60ml (Chính Hãng)',
-          price: 485000,
-          baseCb: 14500,
-          boostCb: 29000,
-          emoji: '🧴✨',
-          shop: 'Anessa Official Store · Mall',
-        }
-      : {
-          name: 'Tai Nghe Bluetooth Chống Ồn ANC Pin 36 Giờ · Bản 2026',
-          price: 390000,
-          baseCb: 16000,
-          boostCb: 32000,
-          emoji: '🎧⚡',
-          shop: 'TechZone VN · TikTok Mall',
-        };
-    const estCb = S.firstOrderBoostAvailable ? prod.boostCb : prod.baseCb;
+    const prod = isShopee ? TIKTOK_PRODUCTS[4] : TIKTOK_PRODUCTS[0];
+    const baseCb = Math.round((prod.price * prod.rate) / 100);
+    const estCb = S.firstOrderBoostAvailable ? baseCb * 2 : baseCb;
 
     return `
       <div class="ecom-wrap">
@@ -816,47 +1165,25 @@
         </div>
 
         <div class="ecom-body">
-          <div class="ecom-product-img">
+          <div class="ecom-product-img" style="background:${prod.bg};">
             <div style="font-size:74px;">${prod.emoji}</div>
-            <div style="font-size:11px;font-weight:700;color:#64748b;margin-top:6px;">Đang xem trực tiếp trên app ${isShopee ? 'Shopee' : 'TikTok Shop'}</div>
-
             <button class="ecom-share-fab" onclick="App.openNativeShareSheet()">
-              📤 Chia sẻ (Share)
+              📤 Chia sẻ
             </button>
-
-            ${
-              S.ecomLinked
-                ? `<div class="ecom-linked-pill">✓ Đã gắn Hoàn Tiền MoMo (+${vnd(estCb)})</div>`
-                : ''
-            }
+            ${S.ecomLinked ? `<div class="ecom-linked-pill">✓ MoMo đang ghi nhận (+${vnd(estCb)})</div>` : ''}
           </div>
 
           <div class="ecom-info-card">
             <div style="display:flex;justify-content:space-between;align-items:baseline;">
               <span class="ecom-price ${isShopee ? '' : 'tiktok'}">${vnd(prod.price)}</span>
-              <span style="font-size:11px;color:#64748b;">Đã bán 12,4k</span>
+              <span style="font-size:11px;color:#64748b;">Đã bán ${prod.sold}</span>
             </div>
-            <div style="font-size:13.5px;font-weight:700;margin-top:6px;line-height:1.35;">${prod.name}</div>
-            <div style="font-size:11.5px;color:#64748b;margin-top:4px;">🏪 ${prod.shop}</div>
-
+            <div style="font-size:13.5px;font-weight:700;margin-top:6px;line-height:1.35;">${prod.title}</div>
             <div class="ecom-pay-pills">
-              <span>💵 Hỗ trợ COD</span>
+              <span>💵 Thanh toán COD</span>
               <span>🏦 Chuyển khoản Bank</span>
               <span>💳 ${isShopee ? 'ShopeePay' : 'TikTok Pay'}</span>
             </div>
-          </div>
-
-          <div class="ecom-info-card" style="background:${S.ecomLinked ? '#f0fdf4' : '#fff7ed'};border:1px solid ${S.ecomLinked ? '#86efac' : '#fed7aa'};margin:0 12px;border-radius:14px;">
-            ${
-              S.ecomLinked
-                ? `<div style="font-size:12px;color:#166534;line-height:1.45;">
-                    <b>🎉 Đã kết nối Hoàn Tiền MoMo không cần mở 2 app!</b><br/>
-                    Bạn có thể bấm <b>Mua Ngay</b> và trả bằng COD / Ngân hàng / Ví sàn như bình thường — MoMo vẫn hoàn <b>${vnd(estCb)}</b> về Ví!
-                  </div>`
-                : `<div style="font-size:12px;color:#9a3412;line-height:1.45;">
-                    💡 <b>Thử tính năng Share 1 chạm:</b> Bấm nút <b>"📤 Chia sẻ (Share)"</b> ở góc trên ảnh sản phẩm → chọn <b>Logo Túi Xanh Hoàn Tiền MoMo</b> để kích hoạt hoàn tiền ngay tại sàn!
-                  </div>`
-            }
           </div>
         </div>
 
@@ -864,34 +1191,88 @@
           <button class="btn-secondary" style="width:auto;padding:10px 14px;" onclick="App.openNativeShareSheet()">📤 Share</button>
           <button class="btn-primary" style="background:${
             S.ecomLinked ? 'linear-gradient(90deg,#16a34a,#10b981)' : isShopee ? '#ee4d2d' : '#fe2c55'
-          };" onclick="App.completeEcomOrder(${prod.price}, ${estCb}, '${prod.name}')">
-            ${S.ecomLinked ? `Mua Ngay · Nhận Hoàn ${vnd(estCb)}` : 'Mua Ngay (Chưa có hoàn tiền)'}
+          };" onclick="App.completeEcomOrder('${prod.id}', ${estCb})">
+            ${S.ecomLinked ? `Mua ngay · Hoàn ${vnd(estCb)}` : 'Mua ngay'}
           </button>
         </div>
       </div>
     `;
   }
 
-  /* ================= INTERACTIVE ACTIONS ================= */
-  function renderPresenterPanel() {
-    document.getElementById('abBtnA').className = 'pp-pill' + (S.framing === 'A' ? ' active' : '');
-    document.getElementById('abBtnB').className = 'pp-pill' + (S.framing === 'B' ? ' active' : '');
-    document.getElementById('abDesc').innerHTML =
-      S.framing === 'A'
-        ? 'Đang bật <b>Biến thể A</b>: Khi kiểm tra link chỉ hiện số tiền hoàn thuần (VD: 16.000đ).'
-        : 'Đang bật <b>Biến thể B (Giả thuyết A2)</b>: Hiện số tiền hoàn <b>kèm % hóa đơn ' + S.billType + ' tháng này</b> để tăng động lực quay lại.';
+  /* ================= EXACT "DÁN LINK SẢN PHẨM" SHEET (IMG_6167) ================= */
+  function openDanLinkSheet(item) {
+    const baseCb = item.cb || Math.round((item.price * item.rate) / 100);
+    const estCb = S.firstOrderBoostAvailable ? baseCb * 2 : baseCb;
+    const pctBill = Math.min(100, Math.round((estCb / billBench[S.billType]) * 100));
 
-    document.getElementById('logCount').textContent = S.logs.length;
-    const box = document.getElementById('liveLogBox');
-    box.innerHTML =
-      S.logs
-        .slice(-18)
-        .reverse()
-        .map((l) => {
-          const { ts, name, ...rest } = l;
-          return `<div class="log-row">[${ts}] <span class="ev-name">${name}</span> ${JSON.stringify(rest)}</div>`;
-        })
-        .join('') || '<div style="color:#64748b;">Chưa có sự kiện nào...</div>';
+    S.lastParsedLink = { ...item, estCb, pctBill };
+    track('link_converted', {
+      platform: item.platformCode,
+      cashback_bucket: cbBucket(estCb),
+      framing: S.framing,
+      first_order_boost: S.firstOrderBoostAvailable,
+    });
+
+    openSheet(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div style="width:24px;"></div>
+        <h3 style="font-size:15.5px;font-weight:800;">Dán link sản phẩm</h3>
+        <button onclick="App.closeSheet()" style="background:none;border:0;font-size:18px;color:#374151;cursor:pointer;">✕</button>
+      </div>
+
+      <div style="display:flex;justify-content:center;margin-bottom:12px;">
+        <div style="width:136px;height:136px;border-radius:18px;background:${item.bg || '#f8fafc'};display:flex;align-items:center;justify-content:center;font-size:56px;position:relative;border:1px solid #f1f5f9;">
+          <span>${item.emoji || '🛍️'}</span>
+          <div style="position:absolute;bottom:-8px;right:-8px;width:40px;height:40px;border-radius:12px;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,0.12);display:flex;flex-direction:column;align-items:center;justify-content:center;">
+            <span style="background:${item.platformBg || '#EE4D2D'};color:#fff;width:24px;height:24px;border-radius:7px;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;">${item.sym || 'S'}</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:14.5px;font-weight:800;color:#111827;line-height:1.35;margin-bottom:6px;">${item.title}</div>
+
+      <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+        <span style="font-size:16px;font-weight:800;color:#d82d8b;">${vnd(item.price)}</span>
+        <span style="font-size:12.5px;color:#475569;">Dự kiến hoàn <b style="color:#16a34a;">${vnd(estCb)}</b> (${item.rate.toFixed(2)}%)</span>
+      </div>
+
+      ${
+        S.firstOrderBoostAvailable
+          ? `<div style="font-size:11px;color:#d82d8b;font-weight:700;margin-bottom:4px;">🎁 Đã tự động áp dụng Nhân Đôi Hoàn Tiền đơn đầu!</div>`
+          : ''
+      }
+      ${
+        S.framing === 'B'
+          ? `<div style="display:inline-block;background:#dcfce7;color:#15803d;font-size:11px;font-weight:800;padding:3px 8px;border-radius:8px;margin-bottom:6px;">💡 ≈ ${pctBill}% hóa đơn ${S.billType} tháng này</div>`
+          : ''
+      }
+
+      ${
+        item.live
+          ? `<div style="background:#fef3c7;border:1px solid #fcd34d;padding:8px 10px;border-radius:10px;font-size:11.5px;color:#92400e;margin-bottom:8px;">
+              📌 Nhớ nha: mua qua livestream/video không được hoàn tiền. Hãy mua trực tiếp ở trang sản phẩm.
+            </div>`
+          : ''
+      }
+
+      <div class="tips-accordion">
+        <button class="tips-acc-btn" onclick="const b=document.getElementById('tipsAccBody'); b.style.display=b.style.display==='none'?'block':'none';">
+          <span>ⓘ Mẹo ghi nhận tiền hoàn</span>
+          <span>⌄</span>
+        </button>
+        <div id="tipsAccBody" class="tips-acc-body" style="display:none;">
+          • Bấm <b>Mua ngay</b> và hoàn tất đặt hàng trong cùng phiên.<br/>
+          • Hỗ trợ mọi phương thức thanh toán (COD, Bank, Ví sàn).<br/>
+          • Không bấm sang link livestream hoặc mã của KOC khác trước khi chốt đơn.
+        </div>
+      </div>
+
+      <div class="blue-tip-box">
+        💡 <b>Tips:</b> Bạn cũng có thể dán link sản phẩm vào thanh tìm kiếm ở trang chủ MoMo
+      </div>
+
+      <button class="btn-primary" style="padding:13px;font-size:14.5px;" onclick="App.confirmMuaNgay()">Mua ngay</button>
+    `);
   }
 
   function render() {
@@ -905,11 +1286,11 @@
       rootEl.innerHTML = renderMomoHome();
     } else if (S.root === 'htms') {
       rootEl.innerHTML = renderHTMS();
+    } else if (S.root === 'order-detail') {
+      rootEl.innerHTML = renderOrderDetail();
     } else if (S.root === 'ecom-sim') {
       rootEl.innerHTML = renderEcomSim();
     }
-
-    renderPresenterPanel();
   }
 
   /* ================= PUBLIC APP API ================= */
@@ -930,7 +1311,7 @@
         setTimeout(() => {
           S.root = 'momo-home';
           render();
-        }, 240);
+        }, 230);
       } else {
         S.root = 'momo-home';
         render();
@@ -939,10 +1320,7 @@
 
     enterFromSplash() {
       track('splash_cta_clicked', { funnel_stage: 'unaware_to_aware' });
-      S.root = 'htms';
-      S.htmsTab = 'home';
-      track('htms_home_viewed', { user_segment: 'aware_from_splash' });
-      render();
+      this.goHTMS('home');
     },
 
     goRoot(screen) {
@@ -953,7 +1331,7 @@
     },
 
     openFromWalletStrip() {
-      track('wallet_cashback_strip_clicked', { badge: 'NEW', funnel_stage: 'aware_to_trial' });
+      track('wallet_cashback_strip_clicked', { badge: 'NEW' });
       this.goHTMS('home');
     },
 
@@ -972,139 +1350,209 @@
       hideOsToast();
       S.root = 'htms';
       S.htmsTab = tab;
-      if (tab === 'home') track('htms_home_viewed', { user_segment: 'active_demo' });
+      if (tab === 'home') track('htms_home_viewed', { user_segment: 'active' });
       render();
     },
 
     toggleBalance() {
       S.hideBalance = !S.hideBalance;
+      saveState();
       render();
     },
 
     setFraming(mode) {
       S.framing = mode;
-      track('ab_framing_switched', { framing: mode });
+      saveState();
       render();
     },
 
-    handlePasteInput() {
+    nextTip() {
+      S.tipIdx = (S.tipIdx + 1) % 2;
+      render();
+    },
+
+    hideFloatingBadge() {
+      S.showFloatingBadge = false;
+      render();
+    },
+
+    hideHistInfo() {
+      S.showHistInfo = false;
+      render();
+    },
+
+    setTTCat(cat) {
+      S.ttCat = cat;
+      render();
+    },
+
+    setHistFilter(f) {
+      S.histFilter = f;
+      render();
+    },
+
+    setHistQuery(q) {
+      S.histQuery = q;
+      render();
+      const inp = document.getElementById('histSearchInput');
+      if (inp) {
+        inp.focus();
+        inp.setSelectionRange(q.length, q.length);
+      }
+    },
+
+    openOrderDetail(id) {
+      S.selectedOrderId = id;
+      S.root = 'order-detail';
+      render();
+    },
+
+    handleHomeSearch() {
+      const inp = document.getElementById('homeSearchInput');
+      const val = inp ? inp.value.trim() : '';
+      if (!val) return;
+      if (/https?:\/\/|shopee\.vn|shp\.ee|tiktok\.com|lazada\.vn|tiki\.vn/i.test(val)) {
+        this.checkLink(val);
+      } else {
+        this.goHTMS('home');
+      }
+    },
+
+    async handlePasteInput(fromClipboardBtn) {
       const input = document.getElementById('htmsLinkInput');
-      const val = input && input.value.trim() ? input.value.trim() : 'https://shopee.vn/ao-khoac-chong-nang-i.888.999';
-      if (input) input.value = val;
+      let val = input ? input.value.trim() : '';
+      if (fromClipboardBtn && navigator.clipboard && navigator.clipboard.readText) {
+        try {
+          const clip = (await navigator.clipboard.readText()).trim();
+          if (clip) {
+            val = clip;
+            if (input) input.value = clip;
+          }
+        } catch (_) {}
+      }
+      if (!val) {
+        val = 'https://shopee.vn/quan-short-realm-of-i.123.456';
+        if (input) input.value = val;
+      }
       this.checkLink(val);
     },
 
-    checkLink(rawUrl) {
-      const parsed = parseProductUrl(rawUrl);
+    checkLink(rawText) {
+      const parsed = parseProductUrl(rawText);
       if (!parsed) return;
       track('link_pasted', { platform: parsed.platformCode });
 
       if (parsed.unsupported) {
         openSheet(`
-          <h3 style="font-size:15px;color:#b91c1c;margin-bottom:6px;">⚠️ Link chưa được hỗ trợ</h3>
+          <h3 style="font-size:15px;color:#b91c1c;margin-bottom:6px;">Link chưa được hỗ trợ</h3>
           <p style="font-size:12.5px;color:#475569;line-height:1.45;margin-bottom:12px;">
-            HTMS hiện hỗ trợ link sản phẩm từ <b>Shopee</b> và <b>TikTok Shop</b>. Vui lòng sao chép lại link sản phẩm và thử lại nhé!
+            Hiện hỗ trợ link sản phẩm từ <b>Shopee, TikTok Shop, Lazada và Tiki</b>. Hãy sao chép link sản phẩm và dán lại nhé!
           </p>
           <button class="btn-primary" onclick="App.closeSheet()">Đã hiểu</button>
         `);
         return;
       }
 
-      // Mark mission m2 progress
       const m2 = S.missions.find((m) => m.id === 'm2');
       if (m2) m2.progress = 1;
 
-      const baseCb = parsed.platformCode === 'shopee' ? 14000 : 16000;
-      const estCb = S.firstOrderBoostAvailable ? baseCb * 2 : baseCb;
-      const pctBill = Math.min(100, Math.round((estCb / billBench[S.billType]) * 100));
+      const matched =
+        parsed.platformCode === 'shopee'
+          ? TIKTOK_PRODUCTS[4]
+          : parsed.platformCode === 'tiktok_shop'
+          ? TIKTOK_PRODUCTS[0]
+          : {
+              title: `Sản phẩm ${parsed.platform} (Đã nhận diện từ liên kết)`,
+              price: 350000,
+              rate: 6.5,
+              emoji: '🛍️',
+              bg: '#f8fafc',
+            };
 
-      S.lastParsedLink = { ...parsed, estCb, pctBill };
-      track('link_converted', {
-        platform: parsed.platformCode,
-        cashback_bucket: cbBucket(estCb),
-        framing: S.framing,
-        first_order_boost: S.firstOrderBoostAvailable,
+      openDanLinkSheet({
+        ...matched,
+        platform: parsed.platform,
+        platformCode: parsed.platformCode,
+        platformBg: parsed.bg,
+        sym: parsed.sym,
+        url: parsed.url,
+        live: parsed.live,
       });
-
-      const billTag =
-        S.framing === 'B'
-          ? `<div style="margin-top:6px;display:inline-block;background:#dcfce7;color:#15803d;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:8px;">
-              💡 ≈ ${pctBill}% hóa đơn ${S.billType} tháng này của bạn
-            </div>`
-          : '';
-
-      openSheet(`
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <span style="font-size:11px;font-weight:800;color:#fff;background:${parsed.platformCode === 'shopee' ? '#ee4d2d' : '#111'};padding:3px 9px;border-radius:99px;">
-            ${parsed.platform}
-          </span>
-          <span style="font-size:11px;font-weight:700;color:#d82d8b;">Biến thể ${S.framing}</span>
-        </div>
-
-        <h3 style="font-size:15.5px;margin-bottom:4px;">Hoàn tiền ước tính: <span style="color:#a50064;">${vnd(estCb)}</span></h3>
-        ${
-          S.firstOrderBoostAvailable
-            ? `<div style="font-size:11px;color:#d82d8b;font-weight:700;">🎁 Đã tự động áp dụng Nhân Đôi Hoàn Tiền cho đơn đầu tiên!</div>`
-            : ''
-        }
-        ${billTag}
-
-        ${
-          parsed.live
-            ? `<div style="margin-top:10px;background:#fef3c7;border:1px solid #fcd34d;padding:9px;border-radius:10px;font-size:11.5px;color:#92400e;">
-                ⚠️ <b>Cảnh báo link Livestream/Video:</b> Sàn có thể không ghi nhận hoa hồng nếu bạn chốt đơn trực tiếp từ giỏ livestream. Hãy bấm mở trang sản phẩm thường.
-              </div>`
-            : ''
-        }
-
-        <div style="margin-top:10px;background:#f8fafc;border-radius:12px;padding:10px;font-size:11.5px;color:#334155;">
-          <b>Checklist minh bạch trước khi mua:</b>
-          <ul style="margin:5px 0 0 16px;line-height:1.5;">
-            <li>Thanh toán COD, Bank hay Ví sàn đều được ghi nhận.</li>
-            <li>Đặt hàng trong cùng phiên sau khi bấm chuyển sàn.</li>
-            <li>Tiền hoàn về Ví MoMo trong 48h sau khi sàn duyệt.</li>
-          </ul>
-        </div>
-
-        <button class="btn-primary" style="margin-top:12px;" onclick="App.confirmRedirectFromSheet()">
-          Mở ${parsed.platform} &amp; Ghi nhận hoàn tiền →
-        </button>
-      `);
     },
 
-    confirmRedirectFromSheet() {
+    openProductSheet(prodId) {
+      const p = TIKTOK_PRODUCTS.find((x) => x.id === prodId);
+      if (!p) return;
+      openDanLinkSheet({
+        ...p,
+        platformBg: p.platformCode === 'shopee' ? '#EE4D2D' : '#111111',
+        sym: p.platformCode === 'shopee' ? 'S' : '♪',
+        live: false,
+      });
+    },
+
+    openBrandQuickLink(name, code, rateStr) {
+      const rate = parseFloat(rateStr) || 5.0;
+      openDanLinkSheet({
+        title: `Mua sắm tại ${name} qua Hoàn Tiền Mua Sắm`,
+        price: 450000,
+        rate,
+        emoji: '🛍️',
+        bg: '#f8fafc',
+        platform: name,
+        platformCode: code,
+        platformBg: '#d82d8b',
+        sym: name[0],
+        url: '',
+        live: false,
+      });
+    },
+
+    confirmMuaNgay() {
       const L = S.lastParsedLink;
       if (!L) return;
       closeSheet();
       track('checkout_redirected', { platform: L.platformCode, has_bill_goal: true });
+
+      const newId = '#' + Math.random().toString(36).slice(2, 13).toUpperCase();
       S.orders.unshift({
-        id: 'MM-' + Math.floor(10000 + Math.random() * 90000),
+        id: newId,
+        title: `Mã đơn: ${newId}`,
+        sub: L.platform,
         platform: L.platform,
-        category: 'Đơn từ Dán Link',
+        platformCode: L.platformCode,
         cb: L.estCb,
-        step: 1,
-        rejected: false,
-        method: 'Mọi phương thức (COD/Bank)',
-        time: 'Vừa xong',
+        status: 'pending',
+        step: 2,
+        fast48h: L.platformCode === 'shopee' || L.platformCode === 'tiktok_shop',
+        buyTime: nowFormatted(),
+        payoutTime: 'Dự kiến trong 48 giờ',
+        bonusId: `${newId}_HTMS`,
+        isGift: false,
       });
-      S.pendingCashback += L.estCb;
       S.firstOrderBoostAvailable = false;
       const m4 = S.missions.find((m) => m.id === 'm4');
       if (m4) m4.progress += 1;
-      S.htmsTab = 'history';
+      saveState();
+
+      // Exact real MoMo notification from IMG_6169!
+      showMoMoNotification(
+        'MoMo đang ghi nhận liên kết',
+        'Hoàn tất mua hàng để nhận được hoàn tiền. Đơn sẽ được hiển thị trong Lịch sử hoàn trong 48 giờ.',
+        7000
+      );
+
+      if (L.url && /^https?:\/\//i.test(L.url) && !/realm-of-i\.123|ZS-nexsmart|ZS-kans|ZS-pantene|ZS-scafe|vibest-i/.test(L.url)) {
+        window.open(L.url, '_blank', 'noopener');
+      } else {
+        S.root = 'ecom-sim';
+        S.ecomPlatform = L.platformCode === 'tiktok_shop' ? 'tiktok' : 'shopee';
+        S.ecomLinked = true;
+      }
       render();
-      showOsToast(`
-        <div class="os-toast-head">
-          <div class="os-toast-brand">🛍️ MoMo Hoàn Tiền Mua Sắm</div>
-          <span style="font-size:10px;color:#64748b;">Vừa xong</span>
-        </div>
-        <div class="os-toast-body">
-          Đã ghi nhận lượt bấm tới <b>${L.platform}</b>! Đơn hàng của bạn đã được tạo trong Timeline 4 bước (+${vnd(L.estCb)} chờ duyệt).
-        </div>
-      `);
     },
 
-    /* ================= KILLER FEATURE: SHARE FROM SHOPEE / TIKTOK ================= */
+    /* ================= SHARE TỪ SHOPEE / TIKTOK ================= */
     openPlatformSim(plat) {
       closeSheet();
       hideOsToast();
@@ -1117,10 +1565,10 @@
     openNativeShareSheet() {
       track('share_sheet_opened', { platform: S.ecomPlatform });
       openSheet(`
-        <div style="font-size:13px;font-weight:800;margin-bottom:2px;">Chia sẻ liên kết sản phẩm</div>
-        <div style="font-size:11px;color:#64748b;">Chọn <b>Túi Hoàn Tiền MoMo</b> để nhận hoàn tiền ngay mà không cần rời khỏi ${
+        <div style="font-size:13.5px;font-weight:800;margin-bottom:2px;">Chia sẻ liên kết</div>
+        <div style="font-size:11.5px;color:#64748b;">Chọn <b>Hoàn Tiền MoMo</b> để ghi nhận hoàn tiền ngay tại ${
           S.ecomPlatform === 'shopee' ? 'Shopee' : 'TikTok Shop'
-        }!</div>
+        }</div>
 
         <div class="share-app-grid">
           <button class="share-app-item" onclick="App.shareToHTMS()">
@@ -1154,229 +1602,166 @@
       S.ecomLinked = true;
       const m2 = S.missions.find((m) => m.id === 'm2');
       if (m2) m2.progress = 1;
-
-      const estCb = S.ecomPlatform === 'shopee' ? (S.firstOrderBoostAvailable ? 29000 : 14500) : S.firstOrderBoostAvailable ? 32000 : 16000;
-      const pctBill = Math.min(100, Math.round((estCb / billBench[S.billType]) * 100));
+      saveState();
 
       track('share_to_htms_clicked', {
         platform: S.ecomPlatform === 'shopee' ? 'shopee' : 'tiktok_shop',
-        cashback_bucket: cbBucket(estCb),
         framing: S.framing,
       });
 
       render();
 
-      // Authentic MoMo OS Notification Banner sliding down on top of Shopee/TikTok!
-      showOsToast(
-        `
-        <div class="os-toast-head">
-          <div class="os-toast-brand">
-            <span style="background:#a50064;color:#fff;padding:1px 5px;border-radius:5px;font-size:9px;">MoMo</span>
-            Hoàn Tiền Mua Sắm · Đang hoạt động
-          </div>
-          <span style="font-size:10px;color:#16a34a;font-weight:800;">● Đã kết nối</span>
-        </div>
-        <div class="os-toast-body">
-          Bạn đang mua sắm với ưu đãi <b>Hoàn Tiền từ MoMo</b>! Ước tính hoàn <b>${vnd(estCb)}</b>${
-          S.framing === 'B' ? ` (<b>≈ ${pctBill}% hóa đơn ${S.billType}</b>)` : ''
-        }. Thanh toán bằng <b>COD / Bank / Ví sàn</b> đều được hoàn về Ví MoMo!
-        </div>
-      `,
-        8000
+      // Exact real MoMo notification from IMG_6169!
+      showMoMoNotification(
+        'MoMo đang ghi nhận liên kết',
+        'Hoàn tất mua hàng để nhận được hoàn tiền. Đơn sẽ được hiển thị trong Lịch sử hoàn trong 48 giờ.',
+        7500
       );
     },
 
-    completeEcomOrder(price, estCb) {
+    completeEcomOrder(prodId, estCb) {
       if (!S.ecomLinked) {
         openSheet(`
-          <h3 style="font-size:15px;margin-bottom:6px;">🤔 Khoan đã! Bạn chưa bật Hoàn Tiền MoMo</h3>
+          <h3 style="font-size:15px;margin-bottom:6px;">Bật Hoàn Tiền MoMo trước khi mua?</h3>
           <p style="font-size:12.5px;color:#475569;line-height:1.45;margin-bottom:12px;">
-            Nếu mua thẳng lúc này bạn sẽ bỏ lỡ <b>${vnd(estCb)}</b> tiền hoàn về Ví MoMo. Bấm <b>Share vào Túi HTMS</b> chỉ mất 2 giây ngay tại đây!
+            Chia sẻ liên kết vào <b>Hoàn Tiền MoMo</b> ngay tại đây để nhận hoàn <b>${vnd(estCb)}</b> về Ví MoMo với mọi phương thức thanh toán.
           </p>
-          <button class="btn-primary" onclick="App.openNativeShareSheet()">📤 Bật Hoàn Tiền ngay (Share 1 chạm)</button>
+          <button class="btn-primary" onclick="App.openNativeShareSheet()">📤 Chia sẻ vào Hoàn Tiền MoMo</button>
         `);
         return;
       }
 
       const platName = S.ecomPlatform === 'shopee' ? 'Shopee' : 'TikTok Shop';
+      const newId = '#' + Math.random().toString(36).slice(2, 13).toUpperCase();
       S.orders.unshift({
-        id: 'MM-' + Math.floor(10000 + Math.random() * 90000),
+        id: newId,
+        title: `Mã đơn: ${newId}`,
+        sub: platName,
         platform: platName,
-        category: 'Đơn Share 1 chạm tại Sàn',
+        platformCode: S.ecomPlatform === 'shopee' ? 'shopee' : 'tiktok_shop',
         cb: estCb,
-        step: 1,
-        rejected: false,
-        method: 'COD / Ngân hàng',
-        time: 'Vừa xong',
+        status: 'pending',
+        step: 2,
+        fast48h: true,
+        buyTime: nowFormatted(),
+        payoutTime: 'Dự kiến trong 48 giờ',
+        bonusId: `${newId}_HTMS`,
+        isGift: false,
       });
-      S.pendingCashback += estCb;
       S.firstOrderBoostAvailable = false;
       const m4 = S.missions.find((m) => m.id === 'm4');
       if (m4) m4.progress += 1;
+      saveState();
 
       track('checkout_redirected', { platform: S.ecomPlatform, via: 'native_share_sheet', has_bill_goal: true });
       S.root = 'htms';
       S.htmsTab = 'history';
       render();
-      showOsToast(`
-        <div class="os-toast-head">
-          <div class="os-toast-brand">✅ MoMo HTMS · Ghi nhận đơn thành công</div>
-        </div>
-        <div class="os-toast-body">
-          Đơn hàng <b>${platName}</b> (${vnd(price)}) đã vào Timeline theo dõi 4 bước. Tiền hoàn <b>+${vnd(estCb)}</b> sẽ về Ví trong 48h!
-        </div>
-      `);
+      showMoMoNotification(
+        'Đã ghi nhận đơn hàng mới',
+        `Đơn ${newId} (${platName}) dự kiến hoàn +${vnd(estCb)} về Ví MoMo trong 48 giờ.`
+      );
     },
 
-    /* ================= MISSIONS, VOUCHERS, BILL FUND, TIMELINE ================= */
+    confirmOrderPayout(id) {
+      const o = S.orders.find((x) => x.id === id);
+      if (!o || o.status === 'done') return;
+      o.status = 'done';
+      o.step = 3;
+      o.payoutTime = nowFormatted();
+      saveState();
+      track('order_tracked', { platform: o.platformCode, status: 'done' });
+      render();
+      showMoMoNotification('Tiền hoàn đã về Ví MoMo!', `Bạn vừa nhận +${vnd(o.cb)} từ đơn ${o.id} về Ví MoMo.`);
+    },
+
+    disputeOrder(id) {
+      const o = S.orders.find((x) => x.id === id);
+      track('order_dispute_submitted', { platform: o ? o.platformCode : 'unknown', reason: 'missing_order' });
+      showMoMoNotification('Đã tiếp nhận tra soát', `MoMo đang kiểm tra mã đơn ${id} và sẽ phản hồi trong 24 giờ.`);
+    },
+
     claimMission(id) {
       const m = S.missions.find((x) => x.id === id);
       if (!m || m.claimed || m.progress < m.target) return;
       m.claimed = true;
       S.coins += m.reward;
+      saveState();
       track('mission_claimed', { mission_id: id, reward_coins: m.reward });
       render();
-      showOsToast(`
-        <div class="os-toast-head"><div class="os-toast-brand">🎉 Nhận thưởng thành công</div></div>
-        <div class="os-toast-body">Bạn vừa nhận <b>+${m.reward} Xu</b> từ nhiệm vụ "${m.title}"! Dùng Xu đổi voucher ngay nhé.</div>
-      `);
+      showMoMoNotification('Nhận thưởng thành công', `Bạn vừa nhận +${m.reward} Xu từ nhiệm vụ "${m.title}".`);
     },
 
     redeemVoucher(id) {
       const v = S.vouchers.find((x) => x.id === id);
       if (!v) return;
       if (S.coins < v.cost) {
-        showOsToast(`
-          <div class="os-toast-head"><div class="os-toast-brand">🪙 Chưa đủ Xu</div></div>
-          <div class="os-toast-body">Bạn cần thêm <b>${v.cost - S.coins} Xu</b>. Hoàn thành nhiệm vụ bên trên để nhận thêm Xu nhé!</div>
-        `);
+        showMoMoNotification('Chưa đủ Xu', `Bạn cần thêm ${v.cost - S.coins} Xu để đổi "${v.title}".`);
         return;
       }
       S.coins -= v.cost;
       S.vouchersOwned.unshift(v);
+      saveState();
       track('voucher_redeemed', { voucher_id: id, cost_coins: v.cost });
       render();
-      showOsToast(`
-        <div class="os-toast-head"><div class="os-toast-brand">🎟️ Đổi Voucher thành công!</div></div>
-        <div class="os-toast-body"><b>${v.title}</b> đã được lưu vào Túi Voucher MoMo của bạn.</div>
-      `);
-    },
-
-    advanceOrder(idx) {
-      const o = S.orders[idx];
-      if (!o || o.rejected || o.step >= 4) return;
-      o.step += 1;
-      if (o.step === 4) {
-        S.pendingCashback = Math.max(0, S.pendingCashback - o.cb);
-        S.confirmedCashback += o.cb;
-      }
-      track('order_tracked', { platform: o.platform.toLowerCase(), status: o.step });
-      render();
-    },
-
-    rejectOrder(idx) {
-      const o = S.orders[idx];
-      if (!o || o.step >= 4) return;
-      o.rejected = true;
-      S.pendingCashback = Math.max(0, S.pendingCashback - o.cb);
-      track('order_tracked', { platform: o.platform.toLowerCase(), status: 'rejected', reject_reason: 'cancelled_or_livestream' });
-      render();
-    },
-
-    disputeOrder(idx) {
-      const o = S.orders[idx];
-      track('order_dispute_submitted', { platform: o ? o.platform.toLowerCase() : 'unknown', reason: 'missing_or_rejected' });
-      showOsToast(`
-        <div class="os-toast-head"><div class="os-toast-brand">📩 Đã gửi yêu cầu tra soát</div></div>
-        <div class="os-toast-body">MoMo đã tiếp nhận mã đơn <b>${o.id}</b> và sẽ phản hồi kết quả trong 24h.</div>
-      `);
+      showMoMoNotification('Đổi Voucher thành công', `${v.title} đã được lưu vào Túi Voucher MoMo.`);
     },
 
     setBillType(b) {
       S.billType = b;
+      saveState();
       track('bill_goal_set', { bill_type: b, target_bucket: cbBucket(S.billGoal) });
       render();
     },
 
     setBillGoal(g) {
       S.billGoal = g;
+      saveState();
       track('bill_goal_set', { bill_type: S.billType, target_bucket: cbBucket(g) });
       render();
     },
 
     applyBillFund() {
-      const amt = Math.min(S.confirmedCashback, S.billGoal);
+      const totals = calcTotals();
+      const amt = Math.min(totals.done, S.billGoal);
       if (amt <= 0) return;
-      S.confirmedCashback -= amt;
       S.appliedToBill += amt;
+      saveState();
       track('bill_offset_applied', { bill_type: S.billType, offset_bucket: cbBucket(amt) });
       render();
-      showOsToast(`
-        <div class="os-toast-head"><div class="os-toast-brand">💡 Thanh toán hóa đơn thành công</div></div>
-        <div class="os-toast-body">Đã dùng <b>${vnd(amt)}</b> từ Quỹ Giảm Hóa Đơn để giảm trực tiếp hóa đơn <b>${S.billType}</b> tháng này!</div>
-      `);
+      showMoMoNotification('Đã áp dụng Quỹ Giảm Hóa Đơn', `Trừ trực tiếp ${vnd(amt)} vào hóa đơn ${S.billType} tháng này.`);
     },
 
     clickSponsoredBrand(cat) {
       track('sponsored_deal_clicked', { brand_category: cat });
       openSheet(`
-        <span style="font-size:10px;font-weight:800;background:#ccfbf1;color:#0f766e;padding:3px 8px;border-radius:99px;">THƯƠNG HIỆU TÀI TRỢ TRỰC TIẾP</span>
-        <h3 style="font-size:15.5px;margin:8px 0 6px;">Hoàn tiền không phụ thuộc hoa hồng sàn</h3>
+        <span style="font-size:10px;font-weight:800;background:#ccfbf1;color:#0f766e;padding:3px 8px;border-radius:99px;">THƯƠNG HIỆU ĐỐI TÁC ĐẶC QUYỀN</span>
+        <h3 style="font-size:15.5px;margin:8px 0 6px;">Hoàn nhanh 48h trực tiếp về Ví MoMo</h3>
         <p style="font-size:12.5px;color:#475569;line-height:1.5;margin-bottom:12px;">
-          Đây là nguồn doanh thu <b>Brand-Sponsored / O2O (F5)</b> giúp HTMS sống sót ngay cả khi Shopee/TikTok cắt giảm hoa hồng affiliate. (Fake-door đo CTR thực tế).
+          Mua sắm tại thương hiệu đối tác để nhận ưu đãi hoàn tiền trực tiếp về Ví MoMo trong 48 giờ.
         </p>
-        <button class="btn-primary" onclick="App.closeSheet()">Nhận thông báo khi ra mắt</button>
+        <button class="btn-primary" onclick="App.closeSheet()">Khám phá ngay</button>
       `);
+    },
+
+    copyText(txt) {
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      showMoMoNotification('Đã sao chép', `Đã sao chép ${txt} vào bộ nhớ tạm.`);
     },
 
     closeSheet,
-
-    openMobileDemoMenu() {
-      openSheet(`
-        <h3 style="font-size:15px;margin-bottom:4px;">⚙ Bảng điều khiển Demo (Mobile)</h3>
-        <p style="font-size:11.5px;color:#64748b;margin-bottom:10px;">Chuyển nhanh màn hình &amp; kiểm thử A/B ngay trên điện thoại.</p>
-
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-          <button class="pill-btn" onclick="App.openSplash()">1. Splash Banner</button>
-          <button class="pill-btn" onclick="App.goRoot('momo-home')">2. MoMo Home</button>
-          <button class="pill-btn" onclick="App.goHTMS('home')">3. HTMS Hub</button>
-          <button class="pill-btn" onclick="App.goHTMS('missions')">4. Nhiệm vụ Xu</button>
-          <button class="pill-btn active" style="grid-column:span 2;" onclick="App.openPlatformSim('shopee')">⚡ Mô phỏng Share từ Shopee / TikTok</button>
-        </div>
-
-        <div style="font-size:11.5px;font-weight:700;margin-bottom:6px;">Biến thể A/B (Giả thuyết A2):</div>
-        <div style="display:flex;gap:8px;margin-bottom:12px;">
-          <button class="pill-btn ${S.framing === 'A' ? 'active' : ''}" style="flex:1;" onclick="App.setFraming('A');App.closeSheet()">A: Chỉ VND</button>
-          <button class="pill-btn ${S.framing === 'B' ? 'active' : ''}" style="flex:1;" onclick="App.setFraming('B');App.closeSheet()">B: VND + % Hóa đơn</button>
-        </div>
-
-        <div style="display:flex;gap:8px;">
-          <button class="btn-secondary" onclick="App.copyLogs();App.closeSheet()">Copy Log (${S.logs.length})</button>
-          <button class="btn-secondary" onclick="App.resetDemo()">Reset Demo</button>
-        </div>
-      `);
-    },
-
-    copyLogs() {
-      const txt = JSON.stringify(S.logs, null, 2);
-      if (navigator.clipboard) navigator.clipboard.writeText(txt);
-      showOsToast(`
-        <div class="os-toast-head"><div class="os-toast-brand">📋 Đã sao chép Analytics JSON</div></div>
-        <div class="os-toast-body">Đã copy <b>${S.logs.length} events</b> chuẩn schema TRACKING_PLAN.md (không chứa URL/PII).</div>
-      `);
-    },
-
-    resetDemo() {
-      S = INITIAL_STATE();
-      window.__htmsEvents = S.logs;
-      closeSheet();
-      hideOsToast();
-      track('splash_banner_viewed', { campaign: 'season_12_12' });
-      render();
-    },
   };
 
-  // Boot directly into Splash Banner (Unaware -> Aware)
-  track('splash_banner_viewed', { campaign: 'season_12_12' });
-  render();
+  /* ================= HANDLE INCOMING REAL SHARE TARGET (?share_url= / ?share_text=) ================= */
+  const params = new URLSearchParams(window.location.search);
+  const sharedRaw = params.get('share_url') || params.get('share_text') || '';
+  if (sharedRaw) {
+    S.root = 'htms';
+    S.htmsTab = 'home';
+    render();
+    setTimeout(() => window.App.checkLink(sharedRaw), 150);
+  } else {
+    track('splash_banner_viewed', { campaign: 'season_12_12' });
+    render();
+  }
 })();

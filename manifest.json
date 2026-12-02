@@ -1,11 +1,12 @@
 {
-  "name": "MoMo · Hoàn Tiền Mua Sắm (MVP)",
+  "name": "MoMo · Hoàn Tiền Mua Sắm",
   "short_name": "MoMo HTMS",
-  "description": "Prototype học thuật MoMo Hoàn Tiền Mua Sắm — Fulbright × MoMo",
+  "description": "Hoàn Tiền Mua Sắm trên MoMo — Hoàn nhanh 48h về Ví MoMo",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#ffadd6",
+  "background_color": "#ffffff",
   "theme_color": "#a50064",
   "icons": [
     {
@@ -19,5 +20,14 @@
       "sizes": "any",
       "type": "image/svg+xml"
     }
-  ]
+  ],
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "params": {
+      "title": "share_title",
+      "text": "share_text",
+      "url": "share_url"
+    }
+  }
 }
