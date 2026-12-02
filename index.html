@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="MoMo HTMS" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#a50064" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <title>MoMo · Hoàn Tiền Mua Sắm (HTMS Growth MVP)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="workspace-shell">
+    <!-- Left / Desktop Presenter & Validation Control Panel -->
+    <aside class="presenter-panel" id="presenterPanel">
+      <div class="pp-header">
+        <div class="pp-badge">FULBRIGHT × MOMO · FINAL PROJECT MVP</div>
+        <h1>MoMo HTMS Growth MVP</h1>
+        <p>Mô phỏng trọn vẹn phễu tăng trưởng bền vững: <b>Unaware → Aware → First Trial → Active Habit</b> (không đốt tiền tăng % hoàn nền).</p>
+      </div>
+
+      <div class="pp-section">
+        <div class="pp-label">1. Chuyển nhanh kịch bản Demo (4 tầng phễu)</div>
+        <div class="pp-grid">
+          <button class="pp-btn" onclick="App.openSplash()">
+            <span class="pp-step">Bước 1</span>
+            <strong>Splash Banner HTMS</strong>
+            <small>Unaware → Aware</small>
+          </button>
+          <button class="pp-btn" onclick="App.goRoot('momo-home')">
+            <span class="pp-step">Bước 2</span>
+            <strong>MoMo Home + Ví Hoàn Tiền</strong>
+            <small>Aware → Tò mò dùng thử</small>
+          </button>
+          <button class="pp-btn" onclick="App.goHTMS('home')">
+            <span class="pp-step">Bước 3</span>
+            <strong>HTMS Hub &amp; Quỹ Hóa Đơn</strong>
+            <small>Dán link + Boost đơn đầu</small>
+          </button>
+          <button class="pp-btn" onclick="App.goHTMS('missions')">
+            <span class="pp-step">Bước 4</span>
+            <strong>Nhiệm Vụ Xu &amp; Đổi Voucher</strong>
+            <small>Lapsed → Thường xuyên</small>
+          </button>
+          <button class="pp-btn pp-btn-accent" onclick="App.openPlatformSim('shopee')" style="grid-column: span 2;">
+            <span class="pp-step">Killer Feature</span>
+            <strong>Mô phỏng Share Link ngay tại Shopee / TikTok Shop</strong>
+            <small>Bấm Chia sẻ → Chọn logo Túi HTMS → Hiện thông báo MoMo, không mở 2 app!</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="pp-section">
+        <div class="pp-label">2. Kiểm chứng giả thuyết A/B (A2 — Bill-Offset Framing)</div>
+        <div class="pp-ab-row">
+          <button class="pp-pill" id="abBtnA" onclick="App.setFraming('A')">Biến thể A: Chỉ số tiền (đ)</button>
+          <button class="pp-pill" id="abBtnB" onclick="App.setFraming('B')">Biến thể B: Tiền + % Hóa đơn</button>
+        </div>
+        <p class="pp-hint" id="abDesc"></p>
+      </div>
+
+      <div class="pp-section">
+        <div class="pp-label">
+          <span>3. Live Analytics Log (<span id="logCount">0</span> events)</span>
+          <div class="pp-log-actions">
+            <button onclick="App.copyLogs()">Copy JSON</button>
+            <button onclick="App.resetDemo()">Reset</button>
+          </div>
+        </div>
+        <div class="pp-log-box" id="liveLogBox"></div>
+        <p class="pp-privacy-note">🔒 Tuân thủ ADR-004: Tuyệt đối không log URL, tên sản phẩm hay PII — chỉ log enum &amp; bucket.</p>
+      </div>
+    </aside>
+
+    <!-- Phone Viewport Frame (390x844) -->
+    <main class="phone-stage">
+      <div class="phone-frame" id="phoneFrame">
+        <!-- Academic Disclaimer Strip -->
+        <div class="proto-ribbon">
+          <span>PROTOTYPE HỌC THUẬT · MOMO HTMS</span>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <button class="ribbon-replay mobile-only-btn" onclick="App.openMobileDemoMenu()" title="Mở bảng điều khiển Demo">⚙ Demo</button>
+            <button class="ribbon-replay" onclick="App.openSplash()" title="Xem lại Banner mở app">↻ Banner</button>
+          </div>
+        </div>
+
+        <!-- iOS Status Bar -->
+        <div class="ios-statusbar" id="iosStatusBar">
+          <span class="sb-time">09:42 <span class="sb-loc">➤</span></span>
+          <div class="sb-island"></div>
+          <span class="sb-right">
+            <span class="sb-bars"><i></i><i></i><i></i><i></i></span>
+            <span class="sb-net">4G</span>
+            <span class="sb-bat"><span>74</span></span>
+          </span>
+        </div>
+
+        <!-- Dynamic Notification Banner (appears on Shopee/TikTok when shared via HTMS!) -->
+        <div class="os-toast" id="osToast" aria-live="polite"></div>
+
+        <!-- Screen Mount Container -->
+        <div class="screen-root" id="screenRoot"></div>
+
+        <!-- Modal / Bottom Sheet Mount -->
+        <div class="sheet-backdrop" id="sheetBackdrop" onclick="App.closeSheet()"></div>
+        <div class="bottom-sheet" id="bottomSheet"></div>
+
+        <!-- iOS Home Indicator -->
+        <div class="ios-home-bar"><span></span></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

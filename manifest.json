@@ -1,0 +1,23 @@
+{
+  "name": "MoMo · Hoàn Tiền Mua Sắm (MVP)",
+  "short_name": "MoMo HTMS",
+  "description": "Prototype học thuật MoMo Hoàn Tiền Mua Sắm — Fulbright × MoMo",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffadd6",
+  "theme_color": "#a50064",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
