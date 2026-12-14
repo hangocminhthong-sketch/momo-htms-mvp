@@ -14,85 +14,70 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261214d" />
+  <link rel="stylesheet" href="styles.css?v=20261214e" />
 </head>
 <body>
   <div class="workspace-shell">
     <!-- Left Presenter & Validation Control Panel (Desktop only; auto-hidden on mobile) -->
     <aside class="presenter-panel" id="presenterPanel">
       <div class="pp-header">
-        <span class="pp-badge">FULBRIGHT × MOMO · HTMS DEAL-SAFE · LIVE PWA</span>
-        <h1>Hàng thật việc thật: F1 · F2 · F3</h1>
+        <span class="pp-badge">FULBRIGHT × MOMO · HTMS DEAL-SAFE</span>
+        <h1>Biết chắc trước khi mua</h1>
         <p>
-          <b>F1</b> Nhận Share thật từ Shopee (PWA Share Target / iOS Shortcut) + Danh sách săn sale ·
-          <b>F2</b> Dán bất kỳ link Shopee thật để Verify 5 quy định MoMo HTMS ·
-          <b>F3</b> Hành trình 4 bước + <b>Thông báo đẩy thật trên máy</b>. <i>Không tăng % cashback.</i>
+          Giao diện tối giản 100% chuẩn MoMo: tập trung <b>Kiểm tra trước khi mua</b> (cả luồng Dán link &amp; luồng Mua sắm ngay Shopee) và <b>Hành trình 4 bước + Thông báo đẩy có lý do</b>. <i>Không tăng % hoàn.</i>
         </p>
       </div>
 
-      <!-- Mode Switch for Test 5.1 (Within-subject A/B: Control vs MVP) -->
+      <!-- Mode Switch for Test 5.1 -->
       <div class="pp-section">
         <div class="pp-label">
           <span>🧪 Chế độ Test 5.1 (So sánh trong cùng người)</span>
         </div>
         <div class="pp-ab-row">
           <button class="pp-pill" id="modeControlBtn" onclick="App.setDemoMode('control')">Màn MoMo hiện tại</button>
-          <button class="pp-pill active" id="modeMvpBtn" onclick="App.setDemoMode('mvp')">MVP Deal-Safe (F1+F2+F3)</button>
+          <button class="pp-pill active" id="modeMvpBtn" onclick="App.setDemoMode('mvp')">Bản đề xuất Deal-Safe</button>
         </div>
         <p class="pp-hint" id="modeHint">
-          Đang bật <b>MVP Deal-Safe</b>: nhận Share từ Shopee (F1), verify link thật (F2) &amp; hành trình 4 bước + Push thật (F3).
+          Đang bật <b>Bản đề xuất</b>: tự động kiểm tra 5 quy định MoMo trước khi mua + hiển thị ngay trạng thái Đã mở link &amp; thông báo từng mốc.
         </p>
       </div>
 
-      <!-- Quick Flow & Real Feature Shortcuts -->
+      <!-- Demo Flow Shortcuts -->
       <div class="pp-section">
         <div class="pp-label">
-          <span>📱 Lối tắt Demo &amp; Test tính năng thật</span>
+          <span>📱 Lối tắt các kịch bản Demo</span>
         </div>
         <div class="pp-grid">
-          <button class="pp-btn pp-btn-accent" onclick="App.openShareSimulatorSheet()">
-            <span class="pp-step">F1 · SHARE TỪ SHOPEE</span>
-            <strong>Nhận Share + Gửi Push</strong>
-            <small>Test gửi link Shopee thật → F2</small>
-          </button>
-          <button class="pp-btn" onclick="App.goHTMS('watchlist')">
-            <span class="pp-step">F1 · SĂN SALE</span>
-            <strong>Cài Share &amp; Nhắc giờ</strong>
-            <small>Android PWA · iOS Shortcut · .ics</small>
-          </button>
           <button class="pp-btn pp-btn-accent" onclick="App.demoScenario('valid_300k')">
-            <span class="pp-step">F2 · TEST A2</span>
+            <span class="pp-step">Luồng 1 · Dán link</span>
             <strong>Đơn 300k + Voucher</strong>
-            <small>Verify 5 quy định HTMS → ✅</small>
+            <small>Verify cấp sản phẩm → ✅</small>
+          </button>
+          <button class="pp-btn pp-btn-accent" onclick="App.openShopeeSessionPrecheck()">
+            <span class="pp-step">Luồng 2 · Mua sắm ngay</span>
+            <strong>Bấm logo Shopee</strong>
+            <small>Pre-check cấp phiên 3 giây</small>
+          </button>
+          <button class="pp-btn" onclick="App.demoScenario('cart_1m')">
+            <span class="pp-step">Vi phạm chính sách</span>
+            <strong>Gộp giỏ 1tr · Mã 25%</strong>
+            <small>Chặn đỏ 0đ · Khuyên giữ mã</small>
           </button>
           <button class="pp-btn" onclick="App.demoScenario('flash_live')">
-            <span class="pp-step">F2 · CASE P06 NGÂN</span>
+            <span class="pp-step">Kênh loại trừ</span>
             <strong>Flash Sale / Live</strong>
-            <small>Cảnh báo không hoàn &amp; nhảy giá</small>
+            <small>Cảnh báo 0đ &amp; nhảy giá</small>
           </button>
           <button class="pp-btn pp-btn-accent" onclick="App.demoOpenTrackedOrder()">
-            <span class="pp-step">F3 · PUSH TỪNG MỐC</span>
+            <span class="pp-step">Theo dõi sau mua</span>
             <strong>Hành trình 4 bước</strong>
-            <small>Bắn thông báo thật ra máy</small>
+            <small>Xóa 48h trống + Push từng mốc</small>
           </button>
           <button class="pp-btn" onclick="App.openOrderDetail('#2612089REV01')">
-            <span class="pp-step">F3 · TEST A3</span>
+            <span class="pp-step">Minh bạch đối soát</span>
             <strong>Đơn bị thu hồi</strong>
-            <small>Hiển thị rõ lý do + Tra soát</small>
+            <small>Lý do quy định + Tra soát</small>
           </button>
-        </div>
-      </div>
-
-      <!-- MoSCoW Scope Summary -->
-      <div class="pp-section">
-        <div class="pp-label">
-          <span>📋 Phạm vi MoSCoW (Cập nhật bản Live)</span>
-        </div>
-        <div class="moscow-mini">
-          <div><span class="m-tag must">MUST</span> <b>F2</b> Verify link Shopee thật · <b>F3</b> Hành trình 4 bước + Push thật + Lý do</div>
-          <div><span class="m-tag should">LIVE F1</span> <b>F1</b> Share 1 chạm từ Shopee (Web Share Target / iOS Shortcut) + Săn sale nhắc giờ</div>
-          <div><span class="m-tag could">COULD</span> <b>F4</b> Tổng hoàn tháng · <b>F5</b> "Đơn của tôi đâu?" (v2)</div>
-          <div><span class="m-tag wont">WON'T</span> Tăng % hoàn · Mini-Shopee · Đọc clipboard ngầm · TikTok Shop (Tháng 4–6)</div>
         </div>
       </div>
 
@@ -106,25 +91,25 @@
           </div>
         </div>
         <div class="pp-log-box" id="ppLogBox"></div>
-        <div class="pp-privacy-note">Chạy thật: nhận link Share, verify quy định URL, mở Shopee thật &amp; bắn OS Notification (Zero PII — không lưu URL thật vào log).</div>
+        <div class="pp-privacy-note">Chạy thật: verify URL Shopee, mở link Shopee thật &amp; gửi OS Notification. Zero PII (không lưu URL thật vào log).</div>
       </div>
     </aside>
 
     <!-- Phone Viewport Frame (390x844 on desktop, full-screen native on mobile) -->
     <main class="phone-stage">
       <div class="phone-frame" id="phoneFrame">
-        <!-- iOS Status Bar (shown on desktop frame only; hidden on real mobile) -->
+        <!-- iOS Status Bar (desktop frame only; hidden on mobile) -->
         <div class="ios-statusbar" id="iosStatusBar">
-          <span class="sb-time" id="sbTime">13:45 <span class="sb-loc">➤</span></span>
+          <span class="sb-time" id="sbTime">12:37 <span class="sb-loc">➤</span></span>
           <div class="sb-island"></div>
           <span class="sb-right">
             <span class="sb-bars"><i></i><i></i><i></i><i></i></span>
             <span class="sb-net">5G</span>
-            <span class="sb-bat"><span>88</span></span>
+            <span class="sb-bat"><span>59</span></span>
           </span>
         </div>
 
-        <!-- Real iOS-style MoMo Push Notification Banner -->
+        <!-- iOS-style MoMo Push Notification Banner -->
         <div class="os-toast" id="osToast" aria-live="polite"></div>
 
         <!-- Screen Mount Container -->
@@ -140,6 +125,6 @@
     </main>
   </div>
 
-  <script src="app.js?v=20261214d"></script>
+  <script src="app.js?v=20261214e"></script>
 </body>
 </html>
