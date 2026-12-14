@@ -131,32 +131,31 @@
     cart_1m: {
       key: 'cart_1m',
       isRealUrl: false,
-      verdict: 'warn',
-      verdictTitle: 'CẦN LƯU Ý KHI GỘP GIỎ ÁP MÃ 25%',
-      verdictDesc: 'Mã giảm 25% đơn 1tr tiết kiệm ngay 250.000đ (lớn gấp ~24 lần tiền hoàn). Ưu tiên giữ trọn mã sàn!',
+      verdict: 'no',
+      verdictTitle: 'VI PHẠM CHÍNH SÁCH HTMS · KHÔNG HOÀN KHI GỘP ĐƠN',
+      verdictDesc: 'Thể lệ HTMS MoMo yêu cầu "Giỏ hàng trống" & "01 link = 01 đơn riêng biệt". Gộp giỏ nhiều shop vi phạm điều kiện hoàn (0đ) — hãy chốt thẳng trên Shopee để giữ trọn mã giảm 25% (-250.000đ)!',
       platform: 'Shopee',
       platformCode: 'shopee',
       platformBg: '#EE4D2D',
       sym: 'S',
-      title: 'Giỏ 3 món chăm sóc cá nhân & gia dụng (Đơn gộp 1.000.000đ)',
+      title: 'Giỏ 3 món gộp nhiều shop · Đơn 1.000.000đ áp mã 25%',
       price: 1000000,
       voucherDiscount: 250000,
       netPrice: 750000,
-      estMin: 7500,
-      estMax: 10400,
-      estMid: 10400,
-      rateMin: 0.01,
-      rateMax: 0.015,
-      rateLabel: 'Ước tính trần phổ biến ~10.400đ/đơn (sau mã 25%)',
+      estMin: 0,
+      estMax: 0,
+      estMid: 0,
+      rateMin: 0,
+      rateMax: 0,
+      rateLabel: '0đ (Vi phạm điều kiện 01 link = 01 đơn riêng biệt & Giỏ hàng trống)',
       emoji: '🛒',
-      bg: 'linear-gradient(135deg,#fffbeb,#fef3c7)',
-      url: 'https://shopee.vn/combo-cham-soc-ca-nhan-1tr-i.999.002',
-      fast48h: true,
+      bg: 'linear-gradient(135deg,#fef2f2,#fee2e2)',
+      url: 'https://shopee.vn/cart',
+      fast48h: false,
       rules: [
-        { state: 'warn', title: 'Quy định "1 link = 1 đơn riêng biệt"', desc: 'Nếu gộp nhiều shop tách thành nhiều mã đơn con, các đơn tách thêm có thể không được ghi nhận.' },
-        { state: 'warn', title: 'Không để sẵn hàng trong giỏ từ trước', desc: 'Hãy làm trống món cũ, bấm "Mở Shopee" từ MoMo rồi mới thêm lại vào giỏ để giữ cookie.' },
-        { state: 'pass', title: 'So sánh lợi ích (Deal-Safe)', desc: 'Mã sàn 25% (-250.000đ) lớn hơn nhiều so với hoàn HTMS (~10.400đ) — tuyệt đối không tách đơn làm mất mã 25%!' },
-        { state: 'pass', title: 'Không bấm qua Live/Video khi gom giỏ', desc: 'Giữ nguyên phiên mua từ MoMo đến bước Thanh toán.' },
+        { state: 'fail', title: 'Vi phạm quy định "01 link = 01 đơn riêng biệt"', desc: 'Chính sách Hoàn Tiền Shopee trên MoMo không hỗ trợ gộp nhiều shop/tách nhiều mã đơn con từ 1 lần bấm link.' },
+        { state: 'fail', title: 'Vi phạm quy định "Giỏ hàng trống"', desc: 'Các sản phẩm đã thêm sẵn trong giỏ Shopee từ trước khi mở từ MoMo sẽ không được ghi nhận hoàn tiền.' },
+        { state: 'pass', title: 'Khuyến nghị trung thực (Deal-Safe)', desc: 'Mã sàn 25% đơn 1tr (-250.000đ) lớn gấp ~24 lần tiền hoàn nếu tách đơn — tuyệt đối không tách đơn, hãy chốt thẳng trên Shopee!' },
       ],
     },
     flash_live: {
@@ -389,6 +388,11 @@
       /flash[_-]?sale/i.test(parsedUrl.pathname + parsedUrl.search) ||
       /\bflash\s*sale\b/i.test(fullLower);
 
+    // Check Rule 2b: Cart / Multi-order violation (Real MoMo HTMS Policy: Giỏ hàng trống & 01 link = 01 đơn riêng biệt)
+    const isCartOrMultiOrder =
+      /^\/cart(\/|$|\?)/i.test(parsedUrl.pathname) ||
+      /\b(gộp\s*đơn|gộp\s*giỏ|gop\s*don|gop\s*gio)\b/i.test(fullLower);
+
     // Check Rule 3: Excluded categories (Real MoMo HTMS policy)
     const isExcludedCat =
       /digital-product|the-cao|nap-dien-thoai|e-?voucher|nap-game|hoa-don|sim-so|vang-mieng|sua-cho-be-duoi-24|sua-cong-thuc-so-1|thẻ cào|thẻ nạp|nạp điện thoại|vàng miếng|sữa dưới 24 tháng/i.test(
@@ -399,6 +403,45 @@
     const detectedPrice = extractPriceFromText(raw);
     const price = overridePrice != null ? Math.max(0, Number(overridePrice)) : detectedPrice || 300000;
     const cat = inferCategoryRates(productTitle + ' ' + parsedUrl.pathname);
+
+    if (isCartOrMultiOrder) {
+      return {
+        key: 'real_cart_violation',
+        isRealUrl: true,
+        isShortlink,
+        viaShareSource,
+        realUrl: cleanUrl,
+        shopId: slugInfo.shopId,
+        itemId: slugInfo.itemId,
+        categoryName: 'Gộp đơn / Giỏ hàng',
+        verdict: 'no',
+        verdictTitle: 'VI PHẠM CHÍNH SÁCH HTMS · KHÔNG HỖ TRỢ GỘP ĐƠN / GIỎ CŨ',
+        verdictDesc: 'Chính sách HTMS MoMo yêu cầu "Giỏ hàng trống" và "01 link = 01 đơn riêng biệt". Thanh toán gộp từ giỏ hàng hoặc gộp nhiều shop sẽ vi phạm điều kiện hoàn tiền (0đ).',
+        platform: 'Shopee',
+        platformCode: 'shopee',
+        platformBg: '#EE4D2D',
+        sym: 'S',
+        title: productTitle,
+        price,
+        voucherDiscount: 0,
+        netPrice: price,
+        estMin: 0,
+        estMax: 0,
+        estMid: 0,
+        rateMin: 0,
+        rateMax: 0,
+        rateLabel: '0đ (Vi phạm quy định Giỏ hàng trống & 01 link = 01 đơn riêng biệt)',
+        emoji: '🛒',
+        bg: 'linear-gradient(135deg,#fef2f2,#fee2e2)',
+        url: cleanUrl,
+        fast48h: false,
+        rules: [
+          { state: 'fail', title: 'Vi phạm "01 link = 01 đơn riêng biệt"', desc: 'Gộp nhiều shop/tách nhiều mã đơn con không đủ điều kiện ghi nhận hoàn tiền trên MoMo HTMS.' },
+          { state: 'fail', title: 'Vi phạm "Giỏ hàng trống"', desc: 'Link giỏ hàng (/cart) hoặc món đã nằm sẵn trong giỏ cũ bị loại theo thể lệ MoMo × Shopee.' },
+          { state: 'pass', title: 'Khuyến nghị trung thực (Deal-Safe)', desc: 'Nếu gộp giỏ giúp bạn áp mã sàn lớn (VD: giảm 25%), hãy mua thẳng trên Shopee. Nếu mua lẻ 1 món, hãy dán link trực tiếp của món đó!' },
+        ],
+      };
+    }
 
     if (isLiveOrVideo || isFlashSale) {
       return {
@@ -513,8 +556,8 @@
       },
       {
         state: 'warn',
-        title: '5. Điều kiện Giỏ hàng & Phiên mua',
-        desc: 'MoMo không đọc được giỏ riêng tư của Shopee — hãy chắc chắn món chưa nằm sẵn trong giỏ cũ và không bấm vào Live/Video khi thanh toán.',
+        title: '5. Quy định "Giỏ hàng trống & 01 link = 01 đơn"',
+        desc: 'Chính sách HTMS MoMo KHÔNG hỗ trợ gộp nhiều shop hay hàng có sẵn trong giỏ cũ. Hãy mua riêng 1 đơn liền mạch (nếu cần gộp giỏ áp mã sàn lớn hơn, hãy chốt thẳng trên Shopee).',
       },
     ];
 
@@ -563,9 +606,9 @@
     },
     {
       num: '02',
-      title: 'Không thêm sẵn sản phẩm vào giỏ hàng trước',
-      tag: 'Quy định giỏ hàng',
-      detail: 'Thay vì bỏ sẵn vào giỏ Shopee, hãy lưu link vào "Danh sách Săn Sale (F1)" trên MoMo. Tới giờ sale, mở thẳng từ MoMo sang Shopee để giữ trọn cookie.',
+      title: 'Không dùng giỏ hàng cũ & Không gộp nhiều đơn / nhiều shop',
+      tag: 'Vi phạm hay gặp #2',
+      detail: 'Chính sách HTMS MoMo quy định "Giỏ hàng trống" và "Chỉ sử dụng 01 link cho 01 đơn hàng riêng biệt". Gộp nhiều shop hoặc mua món đã bỏ sẵn vào giỏ cũ sẽ vi phạm điều kiện hoàn (0đ). Hãy lưu link vào "Danh sách Săn Sale (F1)" trên MoMo thay vì bỏ giỏ Shopee.',
     },
     {
       num: '03',
@@ -575,9 +618,9 @@
     },
     {
       num: '04',
-      title: '1 link = 1 đơn liền mạch · Hỗ trợ mọi phương thức thanh toán',
+      title: '01 link = 01 đơn riêng biệt · Hỗ trợ mọi phương thức thanh toán',
       tag: 'Quy định đơn hàng',
-      detail: 'Hoàn tất đơn trong 1 phiên liền mạch sau khi bấm từ MoMo. Dùng COD, SPayLater, Bank hay ShopeePay đều được Hoàn nhanh 48H.',
+      detail: 'Mỗi lần bấm từ MoMo chỉ áp dụng cho 01 đơn hàng riêng biệt (không gộp nhiều shop). Hỗ trợ COD, SPayLater, Bank, ShopeePay (Hoàn nhanh 48H). Nếu gộp giỏ có mã giảm sàn lớn (VD: -25% đơn 1tr), F2 khuyên thẳng mua trực tiếp Shopee để giữ mã.',
     },
     {
       num: '05',
@@ -1302,7 +1345,7 @@
           </div>
           <div class="scenario-chips">
             <button class="sc-chip" onclick="App.openScenario('valid_300k')">✅ Đơn 300k + Voucher</button>
-            <button class="sc-chip warn" onclick="App.openScenario('cart_1m')">⚠️ Gộp giỏ 1tr · Mã 25%</button>
+            <button class="sc-chip bad" onclick="App.openScenario('cart_1m')">🚫 Gộp giỏ 1tr · Vi phạm HTMS</button>
             <button class="sc-chip bad" onclick="App.openScenario('flash_live')">🚫 Flash Sale / Live</button>
             <button class="sc-chip bad" onclick="App.openScenario('excluded_cat')">🚫 E-Voucher loại trừ</button>
           </div>
