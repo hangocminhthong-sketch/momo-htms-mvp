@@ -1,0 +1,34 @@
+{
+  "id": "./",
+  "name": "MoMo · HTMS Deal-Safe",
+  "short_name": "MoMo HTMS",
+  "description": "Chia sẻ 1 chạm từ Shopee (F1) · Kiểm tra quy định hoàn tiền trước khi mua (F2) · Hành trình 4 bước & Thông báo đẩy (F3)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#a50064",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "params": {
+      "title": "share_title",
+      "text": "share_text",
+      "url": "share_url"
+    }
+  }
+}
