@@ -3189,3 +3189,117 @@ body {
   margin: 3px 0 0;
   line-height: 1.38;
 }
+
+
+/* ==========================================================================
+   MVP v6 POST-QA HARDENING (5-STEP STEPPER, NEUTRAL INFO DOTS, 44PX TOUCH, TOAST)
+   ========================================================================== */
+.f2-rule-dot.info {
+  background: #e0f2fe;
+  color: #0369a1;
+  font-weight: 800;
+  font-style: normal;
+}
+.sim-pill {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 99px;
+  font-size: 9.5px;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+.h-stepper-5 {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  margin: 10px 0 12px;
+  position: relative;
+}
+.h-step-5 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  position: relative;
+}
+.h-step-5 .h-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+.h-step-5 small {
+  font-size: 9.5px;
+  color: #64748b;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.h-step-5.done .h-step-num {
+  background: #15803d;
+  color: #fff;
+}
+.h-step-5.done small {
+  color: #15803d;
+  font-weight: 700;
+}
+.h-step-5.active .h-step-num {
+  background: #d82d8b;
+  color: #fff;
+  box-shadow: 0 0 0 3px #fce7f3;
+}
+.h-step-5.active small {
+  color: #a50064;
+  font-weight: 800;
+}
+.h-step-5.fail .h-step-num {
+  background: #b91c1c;
+  color: #fff;
+}
+.h-step-5.fail small {
+  color: #b91c1c;
+  font-weight: 800;
+}
+.v-tl-item.pending .v-tl-dot {
+  background: #f1f5f9;
+  border: 2px solid #cbd5e1;
+  color: #94a3b8;
+}
+.dispute-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  min-height: 44px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 12px;
+  color: #1f2937;
+  font-weight: 600;
+  cursor: pointer;
+  background: #fff;
+}
+.dispute-opt input {
+  accent-color: #d82d8b;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+/* Never cover header back button on mobile */
+.os-toast {
+  top: 58px;
+}
+@media (max-width: 900px) {
+  .os-toast {
+    top: calc(env(safe-area-inset-top, 0px) + 56px);
+  }
+}
