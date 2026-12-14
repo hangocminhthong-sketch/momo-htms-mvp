@@ -299,8 +299,8 @@
         viaShareSource,
         realUrl: cleanUrl,
         verdict: 'no',
-        verdictTitle: 'TIKTOK SHOP · NGOÀI PHẠM VI MVP v1 (ROADMAP THÁNG 4–6)',
-        verdictDesc: 'MVP v1 đang kiểm chứng tối ưu cho Shopee (91% người dùng). Lưu ý: đơn mua trong TikTok Live/Video cũng không được hoàn tiền.',
+        verdictTitle: 'TIKTOK SHOP · SẮP RA MẮT',
+        verdictDesc: 'Tính năng kiểm tra điều kiện tự động hiện đang hỗ trợ Shopee và sẽ sớm mở rộng sang TikTok Shop. Lưu ý: đơn mua trong TikTok Live/Video cũng không được hoàn tiền.',
         platform: 'TikTok Shop',
         platformCode: 'tiktok',
         platformBg: '#111111',
@@ -314,14 +314,14 @@
         estMid: 0,
         rateMin: 0,
         rateMax: 0,
-        rateLabel: 'Chưa hỗ trợ trong MVP v1',
+        rateLabel: 'Sắp hỗ trợ kiểm tra tự động',
         emoji: '🎵',
         bg: 'linear-gradient(135deg,#f1f5f9,#e2e8f0)',
         url: cleanUrl,
         fast48h: false,
         rules: [
-          { state: 'fail', title: 'Phạm vi MoSCoW MVP v1', desc: 'Hiện chỉ kiểm tra & tạo phiên theo dõi cho link Shopee.' },
-          { state: 'warn', title: 'Lộ trình mở rộng', desc: 'Logic F1 + F2 + F3 sẽ mở rộng sang TikTok Shop ở giai đoạn Tháng 4–6.' },
+          { state: 'fail', title: 'Đang ưu tiên hỗ trợ Shopee', desc: 'Hiện tính năng kiểm tra & bật theo dõi tự động đang hoạt động cho link Shopee.' },
+          { state: 'warn', title: 'Sắp mở rộng TikTok Shop', desc: 'Tính năng chia sẻ 1 chạm, kiểm tra quy định và thông báo từng mốc sẽ sớm mở cho TikTok Shop.' },
         ],
       };
     }
@@ -608,7 +608,7 @@
       num: '02',
       title: 'Không dùng giỏ hàng cũ & Không gộp nhiều đơn / nhiều shop',
       tag: 'Vi phạm hay gặp #2',
-      detail: 'Chính sách HTMS MoMo quy định "Giỏ hàng trống" và "Chỉ sử dụng 01 link cho 01 đơn hàng riêng biệt". Gộp nhiều shop hoặc mua món đã bỏ sẵn vào giỏ cũ sẽ vi phạm điều kiện hoàn (0đ). Hãy lưu link vào "Danh sách Săn Sale (F1)" trên MoMo thay vì bỏ giỏ Shopee.',
+      detail: 'Chính sách HTMS MoMo quy định "Giỏ hàng trống" và "Chỉ sử dụng 01 link cho 01 đơn hàng riêng biệt". Gộp nhiều shop hoặc mua món đã bỏ sẵn vào giỏ cũ sẽ vi phạm điều kiện hoàn (0đ). Hãy lưu link vào "Danh sách Săn Sale" trên MoMo thay vì bỏ giỏ Shopee.',
     },
     {
       num: '03',
@@ -620,7 +620,7 @@
       num: '04',
       title: '01 link = 01 đơn riêng biệt · Hỗ trợ mọi phương thức thanh toán',
       tag: 'Quy định đơn hàng',
-      detail: 'Mỗi lần bấm từ MoMo chỉ áp dụng cho 01 đơn hàng riêng biệt (không gộp nhiều shop). Hỗ trợ COD, SPayLater, Bank, ShopeePay (Hoàn nhanh 48H). Nếu gộp giỏ có mã giảm sàn lớn (VD: -25% đơn 1tr), F2 khuyên thẳng mua trực tiếp Shopee để giữ mã.',
+      detail: 'Mỗi lần bấm từ MoMo chỉ áp dụng cho 01 đơn hàng riêng biệt (không gộp nhiều shop). Hỗ trợ COD, SPayLater, Bank, ShopeePay (Hoàn nhanh 48H). Nếu gộp giỏ có mã giảm sàn lớn (VD: -25% đơn 1tr), MoMo sẽ khuyên thẳng chốt trên Shopee để giữ trọn mã.',
     },
     {
       num: '05',
@@ -781,7 +781,7 @@
       {
         id: '#2612089REV01',
         title: 'Mã đơn: #2612089REV01',
-        productName: 'Áo Sơ Mi Cotton Basic · Đơn mẫu kiểm chứng A3 (250.000đ)',
+        productName: 'Áo Sơ Mi Cotton Basic · Đơn mẫu thu hồi (250.000đ)',
         sub: 'Shopee',
         platform: 'Shopee',
         platformCode: 'shopee',
@@ -823,7 +823,7 @@
         reasonDetail:
           'Sau khi mở Shopee từ MoMo lúc 21:02, bạn đã bấm vào khung Shopee Live để lấy mã giảm giá live trước khi đặt hàng. Shopee ghi nhận hoa hồng cho phiên Live thay vì MoMo.',
         reasonRule: 'Quy định Mục 1 · Không nhấp vào Shopee Live hoặc Shopee Video trong lúc chốt đơn hoàn tiền.',
-        reasonTip: 'Lần sau hãy dùng Thẻ kiểm tra F2 trước khi mua: nếu muốn săn mã Live, cứ mua thẳng trên Shopee để không mất công qua MoMo.',
+        reasonTip: 'Lần sau hãy dùng Thẻ kiểm tra trước khi mua: nếu muốn săn mã Live, cứ mua thẳng trên Shopee để không mất công qua MoMo.',
         disputed: false,
         timeline: [
           { step: 1, title: 'Đã ghi nhận lượt mở link Shopee', time: '21:02 · 07/12', push: 'Đã gửi thông báo bật phiên', done: true },
@@ -891,7 +891,7 @@
         track('f1_sale_reminder_fired', { slot: item.slotLabel });
         pushMoMoNotification(
           '⏰ Tới giờ săn sale! Mở link qua MoMo HTMS',
-          `${item.title} (${item.estRange}) · Chạm để kiểm tra F2 & sang Shopee chốt đơn giữ trọn hoàn tiền!`,
+          `${item.title} (${item.estRange}) · Chạm để kiểm tra điều kiện & sang Shopee chốt đơn giữ trọn hoàn tiền!`,
           null,
           'ok',
           8000,
@@ -1072,7 +1072,7 @@
     return `
       <div class="splash-screen">
         <div class="splash-top-bar">
-          <div class="splash-season-pill">✨ HTMS DEAL-SAFE · LIVE PWA</div>
+          <div class="splash-season-pill">✨ MÙA SALE 12.12 · HOÀN TIỀN MUA SẮM</div>
           <button class="splash-skip" onclick="App.dismissSplash()">Bỏ qua ✕</button>
         </div>
 
@@ -1080,18 +1080,18 @@
           <div class="splash-hero-art">${SVG.splashShieldHero()}</div>
           <div class="splash-kicker">HOÀN TIỀN MUA SẮM · TIỀN THẬT VỀ VÍ</div>
           <h2 class="splash-title">Biết Chắc Trước Khi Mua<br/><span>Tiền Về Ví, Dùng Mọi Nơi!</span></h2>
-          <p class="splash-sub">Chia sẻ 1 chạm từ Shopee (F1) · Kiểm tra quy định hoàn tiền link thật (F2) · Báo thông báo đẩy từng mốc (F3).</p>
+          <p class="splash-sub">Chia sẻ 1 chạm từ Shopee · Kiểm tra điều kiện hoàn tiền trong 1 giây · Thông báo rõ ràng từng bước đơn hàng.</p>
 
           <div class="splash-partners">
             <span class="partner-dot" style="background:#EE4D2D;">S</span>
-            <span style="font-size:11.5px;font-weight:700;color:#831843;padding-left:2px;">Hỗ trợ nhận Share thật từ Shopee · Cộng dồn Voucher sàn</span>
+            <span style="font-size:11.5px;font-weight:700;color:#831843;padding-left:2px;">Hoàn nhanh 48H về Ví MoMo · Cộng dồn Voucher sàn</span>
           </div>
 
           <div class="splash-offer-card">
-            <div class="splash-offer-badge" style="background:linear-gradient(135deg,#16a34a,#15803d);">F1·F2<br/>F3 LIVE</div>
+            <div class="splash-offer-badge" style="background:linear-gradient(135deg,#16a34a,#15803d);">48H<br/>MỚI</div>
             <div>
-              <div style="font-size:12.5px;font-weight:800;color:#831843;">Trải nghiệm như sản phẩm thật</div>
-              <div style="font-size:11px;color:#5b2c4b;margin-top:2px;">① Share từ Shopee nhận link + Push (F1) · ② Dán bất kỳ link Shopee để Verify (F2) · ③ Hành trình 4 bước + Thông báo thật (F3).</div>
+              <div style="font-size:12.5px;font-weight:800;color:#831843;">Hoàn Tiền Mua Sắm phiên bản mới</div>
+              <div style="font-size:11px;color:#5b2c4b;margin-top:2px;">① Chia sẻ link thẳng từ Shopee · ② Kiểm tra quy định trước khi mua · ③ Theo dõi 4 bước &amp; nhận thông báo tiền về Ví.</div>
             </div>
           </div>
 
@@ -1101,7 +1101,7 @@
         <div class="splash-footer-brand">
           <div class="momo-square-logo">mo<br/>mo</div>
           <div style="font-size:11.5px;line-height:1.25;color:#3f1d38;">
-            <b>Hoàn Tiền Mua Sắm</b><br/><span style="color:#d82d8b;font-weight:800;">Deal-Safe Live PWA</span>
+            <b>Hoàn Tiền Mua Sắm</b><br/><span style="color:#d82d8b;font-weight:800;">MoMo · Hoàn nhanh 48H</span>
           </div>
         </div>
       </div>
@@ -1135,7 +1135,7 @@
             <div class="momo-search-row">
               <form class="momo-search-pill" onsubmit="event.preventDefault(); App.handleHomeSearch();" style="padding:5px 12px;">
                 <span>🔍</span>
-                <input id="homeSearchInput" type="text" placeholder="Dán link Shopee thật để kiểm tra F2..." style="border:0;background:transparent;outline:none;font-size:12px;width:100%;font-family:inherit;" />
+                <input id="homeSearchInput" type="text" placeholder="Tìm dịch vụ hoặc dán link Shopee..." style="border:0;background:transparent;outline:none;font-size:12px;width:100%;font-family:inherit;" />
               </form>
               <div class="momo-hdr-icon" onclick="App.goHTMS('notifs')" style="cursor:pointer;" title="Thông báo hoàn tiền">🔔<span class="hdr-badge">${totals.unreadNotifs || ''}</span></div>
               <div class="momo-hdr-icon" onclick="App.openSplash()" style="cursor:pointer;" title="Xem lại Banner">✨</div>
@@ -1179,9 +1179,9 @@
           <div class="home-mini-promo" onclick="App.goHTMS('home')">
             <div class="hmp-icon">🛡️</div>
             <div class="hmp-text">
-              <span class="hmp-tag">HTMS DEAL-SAFE · F1 + F2 + F3</span>
-              <h4>Share link từ Shopee → Kiểm tra hoàn tiền ngay</h4>
-              <p>Xác thực 5 quy định MoMo trong 1 giây · Báo Push từng mốc</p>
+              <span class="hmp-tag">HOÀN TIỀN MUA SẮM · MÙA SALE 12.12</span>
+              <h4>Chia sẻ link từ Shopee → Kiểm tra hoàn tiền ngay</h4>
+              <p>Kiểm tra điều kiện trong 1 giây · Báo thông báo từng bước</p>
             </div>
             <span class="hmp-go">Mở ngay</span>
           </div>
@@ -1205,19 +1205,19 @@
             <div class="suggest-row">
               <div class="sug-item" onclick="App.goHTMS('watchlist')" style="cursor:pointer;">
                 <div class="sug-ico">📤</div>
-                <span>Share Shopee F1</span>
+                <span>Share Shopee</span>
               </div>
               <div class="sug-item" onclick="App.demoScenario('valid_300k')" style="cursor:pointer;">
                 <div class="sug-ico">✅</div>
-                <span>Kiểm tra F2</span>
+                <span>Kiểm tra link</span>
               </div>
               <div class="sug-item" onclick="App.goHTMS('history')" style="cursor:pointer;">
                 <div class="sug-ico">📦</div>
-                <span>Hành trình F3</span>
+                <span>Hành trình đơn</span>
               </div>
               <div class="sug-item" onclick="App.goHTMS('notifs')" style="cursor:pointer;">
                 <div class="sug-ico">🔔</div>
-                <span>Bật Push thật</span>
+                <span>Thông báo hoàn</span>
               </div>
             </div>
           </div>
@@ -1272,7 +1272,7 @@
           <button class="hbn-btn ${S.htmsTab === 'watchlist' ? 'active' : ''}" onclick="App.goHTMS('watchlist')" style="position:relative;">
             ${totals.watchlistCount ? `<span class="hbn-badge" style="background:#16a34a;">${totals.watchlistCount}</span>` : ''}
             <span style="font-size:17px;">🔖</span>
-            <span>Săn sale F1</span>
+            <span>Săn sale</span>
           </button>
           <button class="hbn-btn ${S.htmsTab === 'handbook' ? 'active' : ''}" onclick="App.goHTMS('handbook')">
             <span style="font-size:17px;">📖</span>
@@ -1307,7 +1307,7 @@
             <span>Hoàn tiền mua sắm</span>
           </button>
           <div class="htms-top-tools">
-            <button class="htms-tool-pill" onclick="App.toggleDemoModeMobile()" title="Đổi chế độ Control / MVP">${isMvp ? '🛡️ MVP' : '📱 Hiện tại'}</button>
+            <button class="htms-tool-pill" onclick="App.toggleDemoModeMobile()" title="Đổi giao diện mới / cũ">${isMvp ? '🛡️ Mới' : '📱 Cũ'}</button>
             <button class="htms-tool-pill" onclick="App.goHTMS('notifs')" title="Cài đặt Push thật">${perm === 'granted' ? '🔔 ON' : '🔕 Bật Push'}</button>
           </div>
         </div>
@@ -1334,14 +1334,14 @@
           ${
             isMvp
               ? `<div style="display:flex;gap:6px;margin-top:7px;">
-                  <button class="sc-chip" style="flex:1;justify-content:center;background:#fdf2f8;border-color:#f9a8d4;color:#a50064;" onclick="App.openShareSimulatorSheet()">📤 Share từ Shopee (F1)</button>
-                  <button class="sc-chip" style="flex:1;justify-content:center;" onclick="App.goHTMS('watchlist')">📲 Cài nhận Share thật</button>
+                  <button class="sc-chip" style="flex:1;justify-content:center;background:#fdf2f8;border-color:#f9a8d4;color:#a50064;" onclick="App.openShareSimulatorSheet()">📤 Chia sẻ từ Shopee</button>
+                  <button class="sc-chip" style="flex:1;justify-content:center;" onclick="App.goHTMS('watchlist')">📲 Cài chia sẻ 1 chạm</button>
                 </div>`
               : ''
           }
 
           <div style="font-size:10.5px;color:#64748b;margin-top:8px;font-weight:700;">
-            ${isMvp ? 'Hoặc chọn nhanh kịch bản mẫu (Test 5.1):' : 'Chọn nhanh link mẫu Shopee (Chế độ MoMo hiện tại):'}
+            ${isMvp ? 'Hoặc thử nhanh 1 tình huống Shopee:' : 'Chọn nhanh link mẫu Shopee:'}
           </div>
           <div class="scenario-chips">
             <button class="sc-chip" onclick="App.openScenario('valid_300k')">✅ Đơn 300k + Voucher</button>
@@ -1353,7 +1353,7 @@
           <div class="htms-48h-note" style="margin-top:8px;">
             ${
               isMvp
-                ? '🛡️ <b>Hàng thật việc thật:</b> Dán bất kỳ link Shopee nào ở trên để F2 tự verify 5 quy định MoMo, tính hoàn &amp; mở thẳng app Shopee.'
+                ? '🛡️ <b>Kiểm tra tự động:</b> Dán bất kỳ link Shopee nào ở trên để kiểm tra 5 quy định MoMo, xem tiền hoàn ước tính &amp; mở thẳng app Shopee.'
                 : '📌 Nhớ nha: mua qua livestream/video không được hoàn tiền. Hoàn nhanh 48h với mọi phương thức thanh toán.'
             }
           </div>
@@ -1388,23 +1388,23 @@
         isMvp
           ? `<div class="htms-card" style="margin-top:10px;border-color:#fbcfe8;background:#fffafd;">
               <div class="htms-card-head">
-                <h3>🔔 Hành trình đơn &amp; Push thật (F3)</h3>
+                <h3>🔔 Hành trình đơn &amp; Thông báo</h3>
                 <span style="font-size:11px;color:#d82d8b;font-weight:800;cursor:pointer;" onclick="App.goHTMS('history')">Xem tất cả ›</span>
               </div>
               <p style="font-size:11.5px;color:#475569;line-height:1.42;margin-bottom:8px;">
                 ${
                   perm === 'granted'
-                    ? '✅ <b>Thông báo đẩy thật đã bật!</b> Mọi link Share (F1) &amp; mốc đơn (F3) sẽ bắn thông báo trực tiếp ra thiết bị của bạn.'
-                    : 'Bật thông báo đẩy thật để mỗi khi nhận Share từ Shopee hoặc đơn chuyển mốc, MoMo báo ngay ra màn hình điện thoại.'
+                    ? '✅ <b>Thông báo đẩy đang bật!</b> Mọi link chia sẻ từ Shopee &amp; cập nhật trạng thái đơn sẽ báo ngay về điện thoại của bạn.'
+                    : 'Bật thông báo đẩy để mỗi khi chia sẻ link từ Shopee hoặc đơn hàng cập nhật trạng thái, MoMo báo ngay về điện thoại.'
                 }
               </p>
               <div style="display:flex;gap:7px;">
                 ${
                   perm !== 'granted'
-                    ? `<button class="btn-primary" style="padding:8px;font-size:11.5px;" onclick="App.requestNativeNotifications()">🔔 Bật Push thật ngay</button>`
+                    ? `<button class="btn-primary" style="padding:8px;font-size:11.5px;" onclick="App.requestNativeNotifications()">🔔 Bật thông báo ngay</button>`
                     : `<button class="btn-secondary" style="padding:8px;font-size:11.5px;" onclick="App.demoOpenTrackedOrder()">📦 Xem đơn 4 bước</button>`
                 }
-                <button class="btn-secondary" style="padding:8px;font-size:11.5px;background:#fef2f2;border-color:#fca5a5;color:#991b1b;" onclick="App.openOrderDetail('#2612089REV01')">⚠️ Đơn thu hồi (A3)</button>
+                <button class="btn-secondary" style="padding:8px;font-size:11.5px;background:#fef2f2;border-color:#fca5a5;color:#991b1b;" onclick="App.openOrderDetail('#2612089REV01')">⚠️ Xem đơn thu hồi</button>
               </div>
             </div>`
           : ''
@@ -1413,7 +1413,7 @@
       <div style="padding:8px 14px 2px;display:flex;justify-content:space-between;align-items:center;">
         <div>
           <div style="font-size:14px;font-weight:800;">⏱️ Hoàn nhanh chỉ trong 48H</div>
-          <div style="font-size:11px;color:#64748b;">Tối ưu sâu cho Shopee · Các sàn khác theo Roadmap</div>
+          <div style="font-size:11px;color:#64748b;">Hoàn tiền nhanh về Ví MoMo &amp; Túi Thần Tài</div>
         </div>
       </div>
 
@@ -1421,7 +1421,7 @@
         ${BRANDS_48H.map(
           (b) => `
           <div class="brand-tile" onclick="${b.mvpActive ? `App.openScenario('valid_300k')` : `App.openRoadmapBrand('${b.name}','${b.roadmap}')`}">
-            <span class="brand-48h" style="${b.mvpActive ? '' : 'background:#f1f5f9;color:#64748b;'}">${b.mvpActive ? 'LIVE' : b.roadmap}</span>
+            <span class="brand-48h" style="${b.mvpActive ? '' : 'background:#f1f5f9;color:#64748b;'}">${b.mvpActive ? '48H' : 'Sắp mở'}</span>
             <div class="brand-logo-box" style="background:${b.bg};">${b.sym}</div>
             <b>${b.name}</b>
             <small>Hoàn ${b.rate}</small>
@@ -1443,10 +1443,10 @@
         <div class="htms-nav-bar">
           <button class="htms-back" onclick="App.goHTMS('home')">
             <span class="htms-back-circle">←</span>
-            <span>Share 1 chạm &amp; Săn sale (F1)</span>
+            <span>Chia sẻ nhanh &amp; Săn sale</span>
           </button>
           <div class="htms-top-tools">
-            <button class="htms-tool-pill" onclick="App.openShareSimulatorSheet()">📤 Test Share</button>
+            <button class="htms-tool-pill" onclick="App.openShareSimulatorSheet()">📤 Thử chia sẻ</button>
           </div>
         </div>
       </div>
@@ -1454,44 +1454,44 @@
       <!-- REAL SHARE SETUP CARD (ANDROID PWA + IOS SHORTCUT) -->
       <div class="f1-setup-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-          <span class="real-badge-pill">⚡ F1 · NHẬN SHARE THẬT TỪ APP SHOPEE</span>
-          <span style="font-size:10.5px;color:#64748b;font-weight:700;">${perm === 'granted' ? '🔔 Push ON' : '🔕 Push OFF'}</span>
+          <span class="real-badge-pill">⚡ CHIA SẺ 1 CHẠM TỪ SHOPEE</span>
+          <span style="font-size:10.5px;color:#64748b;font-weight:700;">${perm === 'granted' ? '🔔 Đang bật' : '🔕 Chưa bật'}</span>
         </div>
         <div style="font-size:13.5px;font-weight:800;color:#831843;margin-top:6px;">
-          Chia sẻ trực tiếp từ Shopee → MoMo tự nhận &amp; bắn thông báo!
+          Chia sẻ trực tiếp từ Shopee → MoMo tự kiểm tra &amp; gửi thông báo!
         </div>
         <p style="font-size:11.5px;color:#5b2c4b;line-height:1.42;margin-top:3px;">
-          Không cần copy/paste thủ công. Bấm nút <b>Chia sẻ</b> trên sản phẩm Shopee → chọn <b>MoMo HTMS</b> → nhận thông báo xác thực F2 tức thì.
+          Không cần copy/paste thủ công. Bấm nút <b>Chia sẻ</b> trên sản phẩm Shopee → chọn <b>MoMo HTMS</b> → nhận ngay kết quả kiểm tra điều kiện hoàn tiền.
         </p>
 
         <div class="f1-os-tabs">
-          <button class="f1-os-tab ${S.f1OsTab === 'android' ? 'active' : ''}" onclick="App.setF1OsTab('android')">🤖 Android (PWA Thật)</button>
-          <button class="f1-os-tab ${S.f1OsTab === 'ios' ? 'active' : ''}" onclick="App.setF1OsTab('ios')">🍎 iPhone (Phím Tắt iOS)</button>
+          <button class="f1-os-tab ${S.f1OsTab === 'android' ? 'active' : ''}" onclick="App.setF1OsTab('android')">🤖 Android</button>
+          <button class="f1-os-tab ${S.f1OsTab === 'ios' ? 'active' : ''}" onclick="App.setF1OsTab('ios')">🍎 iPhone (Phím Tắt)</button>
         </div>
 
         ${
           S.f1OsTab === 'android'
             ? `<div class="f1-step-list">
-                <div class="f1-step-row"><span class="f1-step-num">1</span><div>Mở link live bằng <b>Chrome trên Android</b> rồi bấm nút cài bên dưới (hoặc Menu ⋮ → <i>Cài đặt ứng dụng</i>).</div></div>
-                <div class="f1-step-row"><span class="f1-step-num">2</span><div>Bật <b>Thông báo đẩy thật</b> để MoMo gửi thông báo ngay khi nhận link.</div></div>
-                <div class="f1-step-row"><span class="f1-step-num">3</span><div>Mở <b>app Shopee thật</b> → bấm <b>Chia sẻ → Khác → chọn icon MoMo HTMS</b>! App tự nhận link, bắn thông báo &amp; mở Thẻ F2.</div></div>
+                <div class="f1-step-row"><span class="f1-step-num">1</span><div>Mở trang này bằng <b>Chrome trên Android</b> rồi bấm nút cài bên dưới (hoặc Menu ⋮ → <i>Cài đặt ứng dụng</i>).</div></div>
+                <div class="f1-step-row"><span class="f1-step-num">2</span><div>Bật <b>Thông báo đẩy</b> để MoMo báo kết quả ngay khi nhận link.</div></div>
+                <div class="f1-step-row"><span class="f1-step-num">3</span><div>Mở <b>app Shopee</b> → bấm <b>Chia sẻ → Khác → chọn MoMo HTMS</b>! Ứng dụng tự nhận link, gửi thông báo &amp; hiện thẻ kiểm tra.</div></div>
               </div>
               <div style="display:flex;gap:7px;">
                 <button class="btn-primary" style="padding:9px;font-size:11.5px;" onclick="App.installPWA()">
-                  ${deferredInstallPrompt ? '📲 Cài MoMo HTMS ngay' : '📲 Hướng dẫn cài PWA'}
+                  ${deferredInstallPrompt ? '📲 Cài MoMo HTMS ngay' : '📲 Hướng dẫn cài đặt'}
                 </button>
-                <button class="btn-secondary" style="padding:9px;font-size:11.5px;" onclick="App.openShareSimulatorSheet()">📤 Test nhận Share</button>
+                <button class="btn-secondary" style="padding:9px;font-size:11.5px;" onclick="App.openShareSimulatorSheet()">📤 Thử chia sẻ link</button>
               </div>`
             : `<div class="f1-step-list">
-                <div class="f1-step-row"><span class="f1-step-num">1</span><div>Do iOS Safari chưa hỗ trợ Web Share Target cho web, tạo 1 <b>Phím Tắt (Shortcuts)</b> trong 30 giây để nối thẳng từ nút Chia sẻ của Shopee!</div></div>
+                <div class="f1-step-row"><span class="f1-step-num">1</span><div>Trên iPhone, tạo 1 <b>Phím Tắt (Shortcuts)</b> trong 30 giây để nối thẳng từ nút Chia sẻ của Shopee sang MoMo HTMS!</div></div>
                 <div class="f1-step-row"><span class="f1-step-num">2</span><div>Mở app <b>Phím Tắt (Shortcuts)</b> → bấm <b>+</b> → đặt tên <i>"Kiểm hoàn MoMo HTMS"</i> → bật <b>Hiển thị trong Bảng chia sẻ</b> (nhận Văn bản &amp; URL).</div></div>
                 <div class="f1-step-row"><span class="f1-step-num">3</span><div>Thêm 2 thao tác: <b>① Mã hóa URL</b> (đầu vào: <i>Đầu vào phím tắt</i>) → <b>② Mở URL</b>: dán link bên dưới + ghép biến <i>URL đã mã hóa</i> vào cuối!</div></div>
-                <div class="f1-step-row"><span class="f1-step-num">4</span><div>Mở <b>app Shopee thật</b> → bấm <b>Chia sẻ → Kiểm hoàn MoMo HTMS</b> → tự bắn thông báo &amp; verify F2 ngay!</div></div>
+                <div class="f1-step-row"><span class="f1-step-num">4</span><div>Mở <b>app Shopee</b> → bấm <b>Chia sẻ → Kiểm hoàn MoMo HTMS</b> → tự gửi thông báo &amp; kiểm tra điều kiện ngay!</div></div>
               </div>
               <div class="real-url-chip" style="margin-bottom:8px;">${esc(shortcutPrefix)}[URL_DA_MA_HOA]</div>
               <div style="display:flex;gap:7px;">
                 <button class="btn-primary" style="padding:9px;font-size:11.5px;" onclick="App.copyText('${esc(shortcutPrefix)}')">📋 Copy link Phím Tắt</button>
-                <button class="btn-secondary" style="padding:9px;font-size:11.5px;" onclick="App.openShareSimulatorSheet()">📤 Test nhận Share</button>
+                <button class="btn-secondary" style="padding:9px;font-size:11.5px;" onclick="App.openShareSimulatorSheet()">📤 Thử chia sẻ link</button>
               </div>`
         }
       </div>
@@ -1525,7 +1525,7 @@
                 <button onclick="App.removeWatchlistItem('${esc(w.id)}')" style="background:none;border:0;color:#94a3b8;font-size:14px;cursor:pointer;" title="Xóa">✕</button>
               </div>
               <div class="wl-actions">
-                <button class="btn-primary" style="padding:7px;font-size:11px;" onclick="App.openWatchlistItem('${esc(w.id)}')">🛡️ Verify F2 &amp; Mua</button>
+                <button class="btn-primary" style="padding:7px;font-size:11px;" onclick="App.openWatchlistItem('${esc(w.id)}')">🛡️ Kiểm tra &amp; Mua</button>
                 <button class="btn-secondary" style="padding:7px;font-size:11px;" onclick="App.downloadICS('${esc(w.id)}')">📅 Lịch (.ics)</button>
                 <button class="btn-secondary" style="padding:7px;font-size:11px;background:#fffbeb;border-color:#fcd34d;color:#92400e;" onclick="App.setQuick10sReminder('${esc(w.id)}')">⏰ Nhắc 10s</button>
               </div>
@@ -1556,9 +1556,9 @@
       </div>
 
       <div class="htms-card" style="background:#fff0f7;border-color:#f9a8d4;">
-        <div style="font-size:13px;font-weight:800;color:#831843;margin-bottom:4px;">📖 Bộ quy định MoMo HTMS × Shopee (Engine F2)</div>
+        <div style="font-size:13px;font-weight:800;color:#831843;margin-bottom:4px;">📖 Quy định Hoàn Tiền Mua Sắm MoMo × Shopee</div>
         <p style="font-size:11.5px;color:#5b2c4b;line-height:1.45;">
-          Thay vì bắt người dùng tự đoán luật trên Threads/Facebook, <b>Thẻ kiểm tra F2</b> tự động phân tích link Shopee thật bạn dán/share theo đúng 5 quy định này trước khi mở app Shopee.
+          Hệ thống sẽ tự động đối chiếu link Shopee bạn dán hoặc chia sẻ theo đúng 5 quy định này để bạn biết chắc trước khi chốt đơn.
         </p>
       </div>
 
@@ -1644,7 +1644,7 @@
 
       <div style="padding:10px 14px 2px;display:flex;justify-content:space-between;align-items:center;">
         <span style="font-size:14px;font-weight:800;">Lịch sử hoàn tiền ⓘ</span>
-        ${isMvp ? `<span style="font-size:10.5px;color:#16a34a;font-weight:700;">🔔 Push F3: Đang bật</span>` : `<span style="font-size:10.5px;color:#64748b;">Chế độ hiện tại</span>`}
+        ${isMvp ? `<span style="font-size:10.5px;color:#16a34a;font-weight:700;">🔔 Thông báo: Đang bật</span>` : `<span style="font-size:10.5px;color:#64748b;">Chế độ hiện tại</span>`}
       </div>
 
       <div class="hist-search-box">
@@ -1724,7 +1724,7 @@
               <span style="font-size:10px;background:#dcfce7;color:#15803d;padding:2px 7px;border-radius:99px;font-weight:800;">LIVE OS</span>
             </div>
             <div style="font-size:11.2px;color:#166534;line-height:1.4;">
-              Khi nhận link Share từ Shopee (F1), tới giờ săn sale, hoặc đơn chuyển mốc (F3), thiết bị sẽ hiển thị thông báo hệ thống thật.
+              Khi nhận link chia sẻ từ Shopee, tới giờ săn sale, hoặc đơn hàng cập nhật trạng thái, thiết bị sẽ hiển thị thông báo hệ thống ngay lập tức.
             </div>
             <button class="btn-primary" style="background:#16a34a;padding:8.5px;font-size:11.5px;" onclick="App.testNativeNotification()">🚀 Gửi thử thông báo thật ra máy ngay</button>
           </div>`
@@ -1748,7 +1748,7 @@
         <div class="htms-nav-bar">
           <button class="htms-back" onclick="App.goHTMS('home')">
             <span class="htms-back-circle">←</span>
-            <span>Thông báo hoàn tiền (F3)</span>
+            <span>Thông báo hoàn tiền</span>
           </button>
           <div class="htms-top-tools">
             <button class="htms-tool-pill" onclick="App.markAllNotifsRead()">Đã đọc hết</button>
@@ -1767,7 +1767,7 @@
         </p>
 
         <div class="notif-toggle-row">
-          <div><b>0. Khi nhận link Share từ Shopee (F1)</b><div style="font-size:10.5px;color:#64748b;">Báo kết quả verify &amp; nhắc mở Thẻ F2 ngay</div></div>
+          <div><b>0. Khi nhận link chia sẻ từ Shopee</b><div style="font-size:10.5px;color:#64748b;">Báo kết quả kiểm tra &amp; mở thẻ xác nhận ngay</div></div>
           <button class="switch-pill ${S.pushPrefs.onShareReceived ? 'on' : ''}" onclick="App.togglePushPref('onShareReceived')"></button>
         </div>
         <div class="notif-toggle-row">
@@ -1796,7 +1796,7 @@
           <div class="notif-feed-item ${n.unread ? 'unread' : ''} ${esc(n.type)}" onclick="${n.orderId ? `App.openOrderDetail('${esc(n.orderId)}')` : n.watchId ? `App.openWatchlistItem('${esc(n.watchId)}')` : ''}">
             <b>${esc(n.title)}</b>
             <p>${esc(n.body)}</p>
-            <small>${esc(n.time)} ${n.nativeSent ? '· OS Push ✓' : ''} ${n.orderId ? '· Chạm xem đơn ›' : n.watchId ? '· Chạm mở F2 ›' : ''}</small>
+            <small>${esc(n.time)} ${n.nativeSent ? '· Đã gửi thông báo ✓' : ''} ${n.orderId ? '· Chạm xem đơn ›' : n.watchId ? '· Chạm kiểm tra ›' : ''}</small>
           </div>
         `
           )
@@ -1839,7 +1839,7 @@
             <div class="htms-nav-bar">
               <button class="htms-back" onclick="App.goHTMS('history')">
                 <span class="htms-back-circle">←</span>
-                <span>Hành trình đơn hàng (F3)</span>
+                <span>Hành trình đơn hàng</span>
               </button>
               <div class="htms-top-tools">
                 <button class="htms-tool-pill" onclick="App.goHTMS('notifs')">🔔</button>
@@ -1890,7 +1890,7 @@
           </div>
 
           <div class="htms-card">
-            <div style="font-size:13.5px;font-weight:800;color:#111827;margin-bottom:4px;">📍 Hành trình đối soát 4 bước (F3)</div>
+            <div style="font-size:13.5px;font-weight:800;color:#111827;margin-bottom:4px;">📍 Hành trình đối soát 4 bước</div>
             <div class="h-stepper-4">
               ${stepLabels
                 .map((lbl, idx) => {
@@ -1949,7 +1949,7 @@
             ${
               o.status === 'tracking'
                 ? `<div style="margin-top:12px;padding-top:10px;border-top:1px dashed #e2e8f0;">
-                    <div style="font-size:11px;font-weight:800;color:#a50064;margin-bottom:7px;">🧪 Chuyển mốc trạng thái &amp; Bắn Thông báo đẩy thật (F3):</div>
+                    <div style="font-size:11px;font-weight:800;color:#a50064;margin-bottom:7px;">⚡ Xem thử các bước cập nhật &amp; Thông báo:</div>
                     <div style="display:flex;flex-direction:column;gap:7px;">
                       ${
                         o.step < 4
@@ -1965,7 +1965,7 @@
                           : ''
                       }
                       <button class="btn-secondary" style="padding:9px;font-size:11.5px;background:#fef2f2;border-color:#fca5a5;color:#991b1b;" onclick="App.simulateRevokeOrder('${esc(o.id)}')">
-                        ⚠️ Mô phỏng đơn bị thu hồi có lý do (Test A3) + Gửi Push
+                        ⚠️ Xem thử trường hợp đơn bị thu hồi có lý do + Gửi thông báo
                       </button>
                     </div>
                   </div>`
@@ -2030,7 +2030,7 @@
           ${
             S.demoMode === 'mvp'
               ? `<div style="background:#ecfdf5;border:1px solid #86efac;border-radius:12px;padding:10px 12px;font-size:11.5px;color:#14532d;line-height:1.45;">
-                  <b>🛡️ Phiên MoMo Deal-Safe đã lưu (F3):</b><br/>
+                  <b>🛡️ Phiên hoàn tiền MoMo đã được lưu:</b><br/>
                   Đơn của bạn đã tạo trạng thái <i>"Bước 1 · Đã mở link ✅"</i> trên MoMo. Sau khi bấm <b>Đặt hàng</b>, bạn sẽ xem trực tiếp hành trình 4 bước và nhận thông báo đẩy theo từng mốc!
                 </div>`
               : `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;font-size:11.5px;color:#64748b;line-height:1.45;">
@@ -2120,7 +2120,7 @@
     openSheet(`
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
-          <span style="font-size:10px;font-weight:800;background:#fce7f3;color:#a50064;padding:3px 8px;border-radius:99px;">🛡️ F2 · VERIFY QUY ĐỊNH</span>
+          <span style="font-size:10px;font-weight:800;background:#fce7f3;color:#a50064;padding:3px 8px;border-radius:99px;">🛡️ KIỂM TRA TRƯỚC KHI MUA</span>
           ${sc.viaShareSource ? `<span class="real-badge-pill">📤 Nhận từ Share Shopee</span>` : sc.isRealUrl ? `<span class="real-badge-pill">🔗 Link thật</span>` : ''}
         </div>
         <button onclick="App.closeSheet()" style="background:none;border:0;font-size:18px;color:#374151;cursor:pointer;">✕</button>
@@ -2209,14 +2209,14 @@
                     🛡️ Mở Shopee mua ngay (Link thật) ↗
                   </button>
                   <div style="display:flex;gap:7px;margin-top:7px;">
-                    <button class="btn-secondary" style="padding:8.5px;font-size:11px;background:#fdf2f8;border-color:#f9a8d4;color:#a50064;" onclick="App.saveActiveToWatchlist()">🔖 Lưu Săn Sale (F1)</button>
-                    <button class="btn-secondary" style="padding:8.5px;font-size:11px;" onclick="App.proceedToShopee()">🧪 Mua mô phỏng</button>
+                    <button class="btn-secondary" style="padding:8.5px;font-size:11px;background:#fdf2f8;border-color:#f9a8d4;color:#a50064;" onclick="App.saveActiveToWatchlist()">🔖 Lưu Săn Sale</button>
+                    <button class="btn-secondary" style="padding:8.5px;font-size:11px;" onclick="App.proceedToShopee()">🛒 Đặt thử trong app</button>
                   </div>`
                 : `<button class="btn-primary" style="padding:12px;font-size:13px;" onclick="App.proceedToShopee()">
-                    🛡️ Mở Shopee &amp; Bật theo dõi F3 →
+                    🛡️ Mở Shopee &amp; Bật theo dõi hoàn tiền →
                   </button>
                   <div style="display:flex;gap:7px;margin-top:7px;">
-                    <button class="btn-secondary" style="padding:8.5px;font-size:11px;background:#fdf2f8;border-color:#f9a8d4;color:#a50064;" onclick="App.saveActiveToWatchlist()">🔖 Lưu Săn Sale (F1)</button>
+                    <button class="btn-secondary" style="padding:8.5px;font-size:11px;background:#fdf2f8;border-color:#f9a8d4;color:#a50064;" onclick="App.saveActiveToWatchlist()">🔖 Lưu Săn Sale</button>
                     <button class="btn-secondary" style="padding:8.5px;font-size:11px;" onclick="App.chooseDirectShopee()">Mua thẳng Shopee</button>
                   </div>`
             }`
@@ -2236,7 +2236,7 @@
     if (S.pushPrefs.onShareReceived) {
       if (sc.verdict === 'no') {
         pushMoMoNotification(
-          '⚠️ Cảnh báo từ MoMo HTMS (F1 Share)',
+          '⚠️ Cảnh báo từ Hoàn Tiền Mua Sắm MoMo',
           `${sc.verdictTitle} — Chạm xem lý do chi tiết trước khi mua để không mất ưu đãi sàn!`,
           null,
           'fail',
@@ -2246,7 +2246,7 @@
       } else {
         pushMoMoNotification(
           '🔗 MoMo HTMS đã nhận link từ Shopee!',
-          `${sc.title.slice(0, 52)} · Ước tính hoàn ${vnd(sc.estMin)} – ${vnd(sc.estMax)}. Đã mở Thẻ kiểm tra F2!`,
+          `${sc.title.slice(0, 52)} · Ước tính hoàn ${vnd(sc.estMin)} – ${vnd(sc.estMax)}. Chạm để xem kiểm tra chi tiết!`,
           null,
           'ok',
           7500,
@@ -2317,7 +2317,7 @@
         if (res === 'granted') {
           pushMoMoNotification(
             '🎉 Đã bật thông báo đẩy thật MoMo HTMS!',
-            'Từ giờ mọi link Share từ Shopee (F1) và mốc hoàn tiền (F3) sẽ báo trực tiếp ra thiết bị của bạn.',
+            'Từ giờ mọi link chia sẻ từ Shopee và cập nhật đơn hoàn tiền sẽ báo trực tiếp ra thiết bị của bạn.',
             null,
             'ok',
             6000,
@@ -2366,12 +2366,12 @@
       }
       openSheet(`
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <span class="real-badge-pill">📤 F1 · NHẬN SHARE TỪ SHOPEE</span>
+          <span class="real-badge-pill">📤 CHIA SẺ TỪ SHOPEE</span>
           <button onclick="App.closeSheet()" style="background:none;border:0;font-size:18px;color:#374151;cursor:pointer;">✕</button>
         </div>
-        <h3 style="font-size:14.5px;font-weight:800;color:#111827;margin-bottom:4px;">Mô phỏng / Test nhận Share 1 chạm từ Shopee</h3>
+        <h3 style="font-size:14.5px;font-weight:800;color:#111827;margin-bottom:4px;">Chia sẻ link sản phẩm từ Shopee</h3>
         <p style="font-size:11.5px;color:#475569;line-height:1.42;margin-bottom:10px;">
-          Dán <b>nguyên đoạn text + link copy từ nút Chia sẻ của Shopee thật</b> (hoặc chọn mẫu bên dưới) → bấm <b>Chia sẻ sang MoMo HTMS</b> để xem app nhận link, bắn thông báo &amp; mở Thẻ F2!
+          Dán <b>nguyên đoạn text + link copy từ nút Chia sẻ của Shopee</b> (hoặc chọn mẫu bên dưới) → bấm <b>Kiểm tra ngay</b> để nhận thông báo &amp; xem kết quả hoàn tiền!
         </p>
         <textarea id="shareSimInput" rows="3" placeholder="Ví dụ: Áo thun nam cotton 100% giá ₫149.000 trên Shopee! https://vn.shp.ee/abc1234" style="width:100%;border:1.5px solid #f9a8d4;border-radius:12px;padding:9px 10px;font-family:inherit;font-size:12px;outline:none;resize:none;margin-bottom:8px;"></textarea>
         <div class="scenario-chips" style="margin-bottom:10px;">
@@ -2401,7 +2401,7 @@
     openAddWatchlistSheet() {
       openSheet(`
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <span class="real-badge-pill">🔖 F1 · LƯU LINK SĂN SALE</span>
+          <span class="real-badge-pill">🔖 LƯU LINK SĂN SALE</span>
           <button onclick="App.closeSheet()" style="background:none;border:0;font-size:18px;color:#374151;cursor:pointer;">✕</button>
         </div>
         <h3 style="font-size:14.5px;font-weight:800;margin-bottom:6px;">Lưu link Shopee &amp; đặt giờ nhắc</h3>
@@ -2471,7 +2471,7 @@
       saveState();
       track('f1_watchlist_saved', { slot: slotLabel, verdict: sc.verdict });
       pushMoMoNotification(
-        '🔖 Đã lưu vào Danh sách Săn Sale (F1)',
+        '🔖 Đã lưu vào Danh sách Săn Sale',
         slot === '10s'
           ? `MoMo sẽ gửi thông báo nhắc săn sale sau 10 giây nữa cho "${item.title.slice(0, 42)}"!`
           : `Đã đặt nhắc giờ ${slotLabel}. Tới giờ mở link từ MoMo để không rớt hoàn nhé!`,
@@ -3063,12 +3063,12 @@
 
     openRoadmapBrand(name, stage) {
       openSheet(`
-        <span style="font-size:10px;font-weight:800;background:#fef3c7;color:#92400e;padding:3px 8px;border-radius:99px;">ROADMAP · ${esc(stage.toUpperCase())}</span>
-        <h3 style="font-size:15px;margin:8px 0 6px;">${esc(name)} trên HTMS Deal-Safe</h3>
+        <span style="font-size:10px;font-weight:800;background:#fef3c7;color:#92400e;padding:3px 8px;border-radius:99px;">SẮP RA MẮT</span>
+        <h3 style="font-size:15px;margin:8px 0 6px;">${esc(name)} trên Hoàn Tiền Mua Sắm</h3>
         <p style="font-size:12.5px;color:#475569;line-height:1.48;margin-bottom:12px;">
-          Theo nguyên tắc <b>MoSCoW</b>, bản Live v1 tối ưu sâu <b>F1 + F2 + F3 cho Shopee</b> trước để kiểm chứng giả thuyết A2 &amp; A3. Logic này sẽ mở rộng sang <b>${esc(name)}</b> ở giai đoạn tiếp theo.
+          Tính năng kiểm tra điều kiện tự động &amp; thông báo hành trình đơn hiện đang hỗ trợ tối ưu cho <b>Shopee</b> và sẽ sớm mở rộng sang <b>${esc(name)}</b>.
         </p>
-        <button class="btn-primary" onclick="App.openScenario('valid_300k')">Trải nghiệm F2 trên Shopee ngay</button>
+        <button class="btn-primary" onclick="App.openScenario('valid_300k')">Kiểm tra link Shopee ngay</button>
       `);
     },
 

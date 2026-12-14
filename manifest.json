@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "MoMo · HTMS Deal-Safe",
+  "name": "MoMo · Hoàn Tiền Mua Sắm",
   "short_name": "MoMo HTMS",
-  "description": "Chia sẻ 1 chạm từ Shopee (F1) · Kiểm tra quy định hoàn tiền trước khi mua (F2) · Hành trình 4 bước & Thông báo đẩy (F3)",
+  "description": "Chia sẻ 1 chạm từ Shopee · Kiểm tra quy định hoàn tiền trước khi mua · Hành trình 4 bước & Thông báo đẩy",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
