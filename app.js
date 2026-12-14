@@ -330,9 +330,9 @@
 
     const isLiveOrVideo =
       /^(live|sv)\./i.test(host) ||
-      /\/(live|video|shopee-video|sv)\b/i.test(parsedUrl.pathname) ||
-      /(share_channel|utm_medium|source)=(live|video|shopee_video)/i.test(parsedUrl.search) ||
-      /\b(shopee\s*live|shopee\s*video|livestream)\b/i.test(fullLower);
+      /(share[-_]?video|shopee[-_]?video|\/(live|video|sv|reel|clip)(\/|$|\?))/i.test(parsedUrl.pathname + parsedUrl.search) ||
+      /(share_channel|utm_medium|source|scene)=(live|video|shopee_video|sv)/i.test(parsedUrl.search) ||
+      /\b(shopee\s*live|shopee\s*video|livestream|xem\s*video|video\s*này|phát\s*trực\s*tiếp|đang\s*live)\b/i.test(fullLower);
 
     const isFlashSale =
       /flash[_-]?sale/i.test(parsedUrl.pathname + parsedUrl.search) || /\bflash\s*sale\b/i.test(fullLower);
@@ -452,6 +452,43 @@
     const estMax = Math.min(CAP, Math.round(price * cat.rateMax));
     const estMid = Math.round((estMin + estMax) / 2);
 
+    // Honest shortlink handling: vn.shp.ee / s.shopee.vn hide destination (could be Shopee Video/Live!)
+    // Static web cannot follow cross-origin Shopee 302 redirects due to CORS, so ask source instead of falsely approving!
+    if (isShortlink && !slugInfo.itemId) {
+      return {
+        key: 'real_shortlink_check',
+        isRealUrl: true,
+        isShortlink: true,
+        needsSourceConfirm: true,
+        viaShareSource,
+        realUrl: cleanUrl,
+        verdict: 'warn',
+        verdictTitle: 'LINK RÚT GỌN SHOPEE · CẦN XÁC NHẬN NGUỒN',
+        verdictDesc: `Link rút gọn (${host}) có thể trỏ tới Trang sản phẩm hoặc Shopee Video/Live. Trên app MoMo thật máy chủ tự giải mã đích link; hãy chọn nguồn bạn vừa copy để kiểm tra chính xác:`,
+        platform: 'Shopee',
+        platformCode: 'shopee',
+        title: productTitle,
+        price,
+        voucherDiscount: 0,
+        netPrice: price,
+        estMin,
+        estMax,
+        estMid,
+        rateMin: cat.rateMin,
+        rateMax: cat.rateMax,
+        rateLabel: `${(cat.rateMin * 100).toFixed(1).replace('.', ',')}% – ${(cat.rateMax * 100).toFixed(1).replace('.', ',')}% nếu là link sản phẩm thường (0đ nếu từ Video/Live)`,
+        emoji: '🔗',
+        bg: '#fffbeb',
+        url: cleanUrl,
+        fast48h: true,
+        rules: [
+          { state: 'pass', title: 'Tài khoản MoMo đã định danh (eKYC) & liên kết ngân hàng', desc: 'Đủ điều kiện nhận hoàn tiền về Ví / Túi Thần Tài.' },
+          { state: 'warn', title: 'Cần xác nhận không phải Shopee Video / Live', desc: 'Link rút gọn vn.shp.ee từ Shopee Video bị loại (0đ hoàn) giống hệt Shopee Live.' },
+          { state: 'warn', title: 'Giỏ hàng trống · 01 đơn riêng · Thanh toán trong 20–30 phút', desc: 'Không gộp nhiều shop, không bấm link KOC/quảng cáo khác.' },
+        ],
+      };
+    }
+
     return {
       key: 'real_valid',
       isRealUrl: true,
@@ -462,7 +499,7 @@
       itemId: slugInfo.itemId,
       verdict: 'ok',
       verdictTitle: 'HỢP LỆ · ĐỦ ĐIỀU KIỆN HOÀN TIỀN',
-      verdictDesc: 'Link Shopee sạch, cộng dồn Freeship & Voucher Shop. Bấm Mở Shopee để bật phiên theo dõi ngay.',
+      verdictDesc: 'Link sản phẩm Shopee hợp lệ. Cộng dồn Freeship & Voucher Shop (không tính phí ship · chỉ áp dụng khi mở qua MoMo trước khi đặt).',
       platform: 'Shopee',
       platformCode: 'shopee',
       title: productTitle,
@@ -474,16 +511,16 @@
       estMid,
       rateMin: cat.rateMin,
       rateMax: cat.rateMax,
-      rateLabel: `${(cat.rateMin * 100).toFixed(1).replace('.', ',')}% – ${(cat.rateMax * 100).toFixed(1).replace('.', ',')}% (${cat.name} · trần 30.000đ)`,
+      rateLabel: `${(cat.rateMin * 100).toFixed(1).replace('.', ',')}% – ${(cat.rateMax * 100).toFixed(1).replace('.', ',')}% (${cat.name} · trần 30.000đ · không tính phí ship)`,
       emoji: cat.emoji,
       bg: cat.bg,
       url: cleanUrl,
       fast48h: true,
       rules: [
-        { state: 'pass', title: 'Link Shopee hợp lệ', desc: isShortlink ? `Link rút gọn chính thức (${host}).` : `Đường dẫn sản phẩm chính thức${slugInfo.itemId ? ` (#${slugInfo.itemId})` : ''}.` },
-        { state: 'pass', title: 'Không dính Live / Video / Flash Sale', desc: 'Không chứa tham số ghi đè nguồn hoàn tiền.' },
-        { state: 'pass', title: 'Cộng dồn Freeship & Voucher sàn', desc: 'Tính hoàn trên giá thực trả sau giảm.' },
-        { state: 'warn', title: 'Giỏ hàng trống & 01 đơn riêng biệt', desc: 'Chưa bỏ sẵn trong giỏ cũ và không gộp nhiều shop.' },
+        { state: 'pass', title: 'Tài khoản MoMo đã định danh (eKYC) & liên kết ngân hàng', desc: 'Đủ điều kiện nhận hoàn tiền về Ví / Túi Thần Tài.' },
+        { state: 'pass', title: 'Link sản phẩm Shopee hợp lệ', desc: `Đường dẫn sản phẩm chính thức${slugInfo.itemId ? ` (#${slugInfo.itemId})` : ''}, không dính Video/Live/Flash Sale.` },
+        { state: 'pass', title: 'Cộng dồn Freeship & Voucher sàn', desc: 'Tính trên giá thực trả sau voucher & Xu (không tính phí ship).' },
+        { state: 'warn', title: 'Giỏ trống · 01 đơn riêng · Không hoàn bù sau khi đặt', desc: 'Đặt liền mạch trong 20–30 phút, không gộp nhiều shop hay bấm link KOC khác.' },
       ],
     };
   }
@@ -491,33 +528,51 @@
   const MOMO_RULES_HANDBOOK = [
     {
       num: '01',
-      title: 'Không mua qua Livestream / Video / Flash Sale',
-      tag: 'Lưu ý quan trọng',
-      detail: 'Sau khi mở Shopee từ MoMo, không bấm xem Shopee Live hoặc Shopee Video trước khi thanh toán vì hệ thống sàn sẽ ghi đè nguồn đơn.',
+      title: 'Không mua qua Shopee Live, Shopee Video hoặc Flash Sale',
+      tag: 'Kênh loại trừ',
+      detail: 'Đơn từ Shopee Video/Live (kể cả link rút gọn vn.shp.ee copy từ Video) sẽ ghi đè nguồn hoa hồng sang nhà sáng tạo nội dung → 0đ hoàn. Flash Sale có thể mất giá trợ giá khi qua link trung gian.',
     },
     {
       num: '02',
-      title: 'Giỏ hàng trống & 01 link = 01 đơn riêng biệt',
+      title: 'Giỏ hàng trống & 01 link = 01 đơn riêng biệt (không gộp shop)',
       tag: 'Quy định giỏ hàng',
-      detail: 'Không dùng hàng đã thêm sẵn trong giỏ cũ và không gộp nhiều shop trong cùng 1 lần mở link. Nếu gộp giỏ có mã giảm sàn lớn (vd: -25%), hãy chốt thẳng trên Shopee để giữ trọn ưu đãi.',
+      detail: 'Không mua sản phẩm đã bỏ sẵn trong giỏ cũ và không gộp nhiều shop trong 1 lần bấm link. Nếu gộp giỏ có mã giảm sàn lớn (vd: -25%), hãy chốt thẳng trên Shopee để giữ trọn mã.',
     },
     {
       num: '03',
-      title: 'Cộng dồn Freeship & Voucher sàn (trừ mã Live)',
-      tag: 'Cách tính hoàn tiền',
-      detail: 'Freeship, Voucher Shop và Voucher Shopee dùng chung bình thường. Tiền hoàn tính trên giá thực trả sau khi trừ voucher & Shopee Xu.',
+      title: 'Danh mục & sản phẩm không áp dụng hoàn tiền',
+      tag: 'Ngành hàng loại trừ',
+      detail: 'Không áp dụng hoàn tiền cho: Thẻ nạp điện thoại, E-Voucher, dịch vụ số, vàng/trang sức vàng, sữa công thức cho trẻ dưới 24 tháng, và các shop không tham gia Shopee Affiliate.',
     },
     {
       num: '04',
-      title: 'Hỗ trợ mọi phương thức thanh toán · Hoàn nhanh 48H',
-      tag: 'Thanh toán & Nhận tiền',
-      detail: 'Thanh toán bằng COD, SPayLater, Ngân hàng hay ShopeePay đều được hoàn nhanh 48H về Ví MoMo hoặc tự động vào Túi Thần Tài (4%/năm).',
+      title: 'Xóa app chạy nền · Không bấm link KOC/app khác · Thanh toán trong 20–30 phút',
+      tag: 'Quy tắc phiên mua (Last-click)',
+      detail: 'Đóng app Shopee chạy nền trước khi mở từ MoMo, tắt AdBlock, không nhấp sang link quảng cáo/KOC/app hoàn tiền khác và hoàn tất thanh toán liền mạch trong 20–30 phút.',
     },
     {
       num: '05',
-      title: 'Trường hợp bị từ chối hoặc thu hồi hoàn tiền',
+      title: 'Cộng dồn Voucher sàn · Không tính phí ship · Trần 30.000đ/đơn',
+      tag: 'Cách tính hoàn tiền',
+      detail: 'Cộng dồn Freeship, Voucher Shop & Voucher Shopee (trừ mã Live). Tiền hoàn tính trên giá thực trả sau trừ voucher & Shopee Xu, KHÔNG tính phí vận chuyển, tối đa 30.000đ/đơn. Hỗ trợ COD, SPayLater, Bank, ShopeePay.',
+    },
+    {
+      num: '06',
+      title: 'Thời gian đối soát (48H vs 60–120 ngày) & Không hoàn bù sau khi đặt',
+      tag: 'Thời gian & Điều kiện',
+      detail: 'Đơn ghi nhận trong 48H. Đơn đủ điều kiện được Hoàn Nhanh 48H; các đơn chuẩn đối soát trong 60 ngày (Unilever, du lịch, vé máy bay tới 120 ngày). Phải mở qua MoMo TRƯỚC khi đặt — không hoàn bù cho đơn đã đặt trước đó.',
+    },
+    {
+      num: '07',
+      title: 'Tài khoản MoMo định danh (eKYC), liên kết ngân hàng & Mở Túi trong 45 ngày',
+      tag: 'Điều kiện tài khoản',
+      detail: 'Tài khoản MoMo cần hoàn tất định danh CCCD (eKYC) và liên kết ngân hàng. Với chương trình tặng quà/thưởng vào Túi Thần Tài, cần mở Túi trong vòng 45 ngày để tránh bị thu hồi quà.',
+    },
+    {
+      num: '08',
+      title: 'Hủy đơn, Trả hàng hoặc Hoàn tiền 1 phần → Bị từ chối / Thu hồi',
       tag: 'Minh bạch đối soát',
-      detail: 'Đơn hủy, không nhận hàng, hoặc yêu cầu Trả hàng/Hoàn tiền (kể cả hoàn 1 phần) sẽ bị Shopee hủy hoa hồng và MoMo thu hồi khoản tạm ứng kèm lý do rõ ràng.',
+      detail: 'Mọi đơn bị hủy, không nhận hàng, có yêu cầu Trả hàng/Hoàn tiền (kể cả 1 phần) hoặc gian lận sẽ bị Shopee hủy hoa hồng và MoMo thu hồi khoản tạm ứng kèm thông báo lý do rõ ràng.',
     },
   ];
 
@@ -1823,11 +1878,22 @@
     }
 
     // DEAL-SAFE MINIMALIST MOMO SHEET
-    const vIcon = sc.verdict === 'ok' ? '✅' : '🚫';
+    const vIcon = sc.verdict === 'ok' ? '✅' : sc.verdict === 'warn' ? '⚠️' : '🚫';
     const estRangeText = sc.verdict === 'no' ? '0đ (Không hoàn)' : `${vnd(sc.estMin)} – ${vnd(sc.estMax)}`;
 
+    const shortlinkConfirmHtml = sc.needsSourceConfirm
+      ? `<div style="display:flex;flex-direction:column;gap:7px;margin-bottom:10px;">
+          <button class="btn-primary" style="padding:10px;font-size:12px;" onclick="App.confirmShortlinkSource('product')">
+            🛍️ Đây là link Trang sản phẩm thường
+          </button>
+          <button class="btn-secondary" style="padding:10px;font-size:12px;background:#fef2f2;border-color:#fca5a5;color:#b91c1c;" onclick="App.confirmShortlinkSource('video')">
+            🎬 Link này lấy từ Shopee Video / Live / Flash Sale
+          </button>
+        </div>`
+      : '';
+
     const priceBarHtml =
-      sc.isRealUrl && sc.verdict !== 'no'
+      sc.isRealUrl && sc.verdict === 'ok'
         ? `<div class="price-quick-bar">
             <span style="font-size:10.5px;color:#64748b;font-weight:700;">Giá món:</span>
             ${[50000, 150000, 300000, 500000, 1000000]
@@ -1861,12 +1927,14 @@
         </div>
       </div>
 
+      ${shortlinkConfirmHtml}
+
       <div class="f2-est-box">
         <div class="f2-est-row">
           <span style="font-size:12px;font-weight:700;color:#475569;">Hoàn ước tính về Ví MoMo:</span>
           <span class="f2-est-amt ${sc.verdict === 'no' ? 'no' : ''}">${estRangeText}</span>
         </div>
-        <div class="f2-est-note">${esc(sc.rateLabel)} · Con số mang tính ước tính trước khi thanh toán.</div>
+        <div class="f2-est-note">${esc(sc.rateLabel)} · Không tính phí ship · Chỉ áp dụng khi mở qua MoMo trước khi đặt.</div>
         ${priceBarHtml}
       </div>
 
@@ -1884,16 +1952,18 @@
       </div>
 
       ${
-        sc.verdict !== 'no'
+        sc.verdict === 'ok'
           ? `<div class="f2-confirm-check" id="cartConfirmBox" onclick="App.toggleCartConfirm()">
               <span id="cartConfirmIco" style="font-size:15px;">⬜</span>
-              <span>Xác nhận <b>giỏ hàng chưa có sẵn món này</b> &amp; đặt riêng 1 đơn.</span>
+              <span>Xác nhận <b>giỏ hàng chưa có sẵn món này</b> &amp; đặt riêng 1 đơn trong 20–30 phút.</span>
             </div>`
           : ''
       }
 
       ${
-        sc.verdict === 'no'
+        sc.needsSourceConfirm
+          ? `<button class="btn-secondary" style="padding:9px;font-size:11.5px;" onclick="App.closeSheet()">Đóng lại</button>`
+          : sc.verdict === 'no'
           ? `<button class="btn-primary" style="background:#1f2937;padding:11.5px;font-size:12.5px;" onclick="${sc.realUrl ? 'App.openDirectExternalShopee()' : 'App.chooseDirectShopee()'}">
               Chốt thẳng trên Shopee để giữ ưu đãi →
             </button>`
@@ -2112,6 +2182,49 @@
       if (box) box.className = 'f2-confirm-check' + (S.cartConfirmed ? ' checked' : '');
       if (ico) ico.textContent = S.cartConfirmed ? '✅' : '⬜';
       track('f2_cart_rule_confirmed', { checked: S.cartConfirmed });
+    },
+
+    confirmShortlinkSource(kind) {
+      const sc = S.activeScenario;
+      if (!sc) return;
+      if (kind === 'video') {
+        openF2CheckSheet({
+          ...sc,
+          key: 'real_shortlink_video',
+          needsSourceConfirm: false,
+          verdict: 'no',
+          verdictTitle: 'KHÔNG ĐƯỢC HOÀN · LINK SHOPEE VIDEO / LIVE',
+          verdictDesc: 'Đơn từ Shopee Video/Live (kể cả link rút gọn vn.shp.ee) bị loại trừ hoàn tiền theo thể lệ vì hoa hồng thuộc về kênh Video/Live.',
+          estMin: 0,
+          estMax: 0,
+          estMid: 0,
+          rateLabel: '0đ (Kênh Shopee Video / Live bị loại trừ)',
+          emoji: '🎬',
+          bg: '#fef2f2',
+          fast48h: false,
+          rules: [
+            { state: 'fail', title: 'Vi phạm Quy định 01 · Shopee Video / Live', desc: 'Không áp dụng hoàn tiền cho đơn mua từ Shopee Video, Live hoặc Flash Sale.' },
+            { state: 'pass', title: 'Gợi ý tối ưu', desc: 'Chốt thẳng trên Shopee để giữ trọn mã giảm Video/Live.' },
+          ],
+        });
+      } else {
+        openF2CheckSheet({
+          ...sc,
+          key: 'real_shortlink_product',
+          needsSourceConfirm: false,
+          verdict: 'ok',
+          verdictTitle: 'HỢP LỆ · ĐỦ ĐIỀU KIỆN HOÀN TIỀN',
+          verdictDesc: 'Đã xác nhận link trang sản phẩm thường. Cộng dồn Freeship & Voucher Shop (không tính phí ship · mở qua MoMo trước khi đặt).',
+          emoji: '🛍️',
+          bg: '#fff7ed',
+          rules: [
+            { state: 'pass', title: 'Tài khoản MoMo đã định danh (eKYC) & liên kết ngân hàng', desc: 'Đủ điều kiện nhận hoàn tiền về Ví / Túi Thần Tài.' },
+            { state: 'pass', title: 'Nguồn link sản phẩm Shopee hợp lệ', desc: 'Không thuộc Shopee Video / Live / Flash Sale.' },
+            { state: 'pass', title: 'Cộng dồn Freeship & Voucher sàn', desc: 'Tính trên giá sau giảm (không tính phí ship).' },
+            { state: 'warn', title: 'Giỏ trống · 01 đơn riêng · Thanh toán trong 20–30 phút', desc: 'Không gộp nhiều shop hay bấm link KOC/quảng cáo khác.' },
+          ],
+        });
+      }
     },
 
     updateRealPrice(val) {
