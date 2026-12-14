@@ -23,7 +23,10 @@
 }
 
 body {
-  font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Be Vietnam Pro', 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   background: radial-gradient(circle at 15% 15%, #2a1230 0%, #13111c 55%, #0c0d14 100%);
   color: var(--ink);
   min-height: 100vh;
@@ -722,6 +725,7 @@ body {
   align-items: center;
   gap: 8px;
   overflow-x: auto;
+  padding-top: 10px;
   padding-bottom: 10px;
   scrollbar-width: none;
 }
@@ -931,14 +935,16 @@ body {
 
 .svc-hot {
   position: absolute;
-  top: -5px;
-  right: 4px;
-  background: #ef4444;
+  top: -6px;
+  right: -8px;
+  background: linear-gradient(90deg, #ef4444, #d82d8b);
   color: #fff;
   font-size: 8px;
   font-weight: 800;
-  padding: 1px 5px;
+  padding: 1.5px 5px;
   border-radius: 99px;
+  border: 1.5px solid #fff;
+  line-height: 1.1;
 }
 
 .momo-suggest {
@@ -2291,16 +2297,17 @@ body {
     padding-bottom: 5px;
   }
   .splash-screen {
-    padding: 18px 20px calc(env(safe-area-inset-bottom, 0px) + 22px);
+    padding: calc(env(safe-area-inset-top, 0px) + 18px) 20px calc(env(safe-area-inset-bottom, 0px) + 22px);
   }
   .momo-lime-header {
-    padding-top: 14px;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
   }
-  .htms-mint-top {
-    padding-top: 14px;
+  .htms-mint-top,
+  .history-pink-top {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
   }
   .ecom-top-bar {
-    padding-top: 14px;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
   }
   .momo-bottom-nav,
   .htms-bottom-nav {
@@ -2986,10 +2993,41 @@ body {
   border-radius: 99px;
   background: #d82d8b;
 }
-.htms-bottom-nav .hbn-btn svg {
+.htms-bottom-nav .hbn-btn svg,
+.momo-bottom-nav .mbn-btn svg {
   width: 21px;
   height: 21px;
   display: block;
+  flex: none;
+}
+.sync-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #15803d;
+  background: #dcfce7;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+.sync-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #16a34a;
+  display: inline-block;
+}
+.sync-code-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: #334155;
+  word-break: break-all;
+  margin: 6px 0 8px;
 }
 .momo-pill-tools {
   display: inline-flex;

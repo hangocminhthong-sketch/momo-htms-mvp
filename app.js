@@ -124,11 +124,15 @@
 
   /* ================= REAL MOMO UI STROKE/DUOTONE ICONS ================= */
   const ICO = {
-    tabHome: (active) => `<svg viewBox="0 0 24 24" fill="none" stroke="${active ? '#d82d8b' : '#64748b'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h4.5v-6h3v6H18a1 1 0 001-1V9.5"/></svg>`,
-    tabSearch: (active) => `<svg viewBox="0 0 24 24" fill="none" stroke="${active ? '#d82d8b' : '#64748b'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>`,
-    tabBook: (active) => `<svg viewBox="0 0 24 24" fill="none" stroke="${active ? '#d82d8b' : '#64748b'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A2.5 2.5 0 014.5 3H12v17H4.5A2.5 2.5 0 012 17.5v-12z"/><path d="M22 5.5A2.5 2.5 0 0019.5 3H12v17h7.5a2.5 2.5 0 002.5-2.5v-12z"/><path d="M16 9h.01M16 12v4"/></svg>`,
-    tabHistory: (active) => `<svg viewBox="0 0 24 24" fill="none" stroke="${active ? '#d82d8b' : '#64748b'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 103-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>`,
-    tabUtils: (active) => `<svg viewBox="0 0 24 24" fill="none" stroke="${active ? '#d82d8b' : '#64748b'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>`,
+    tabHome: (active) => `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="${active ? '#d82d8b' : '#64748b'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h4.5v-6h3v6H18a1 1 0 001-1V9.5"/></svg>`,
+    tabSearch: (active) => `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="${active ? '#d82d8b' : '#64748b'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>`,
+    tabBook: (active) => `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="${active ? '#d82d8b' : '#64748b'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A2.5 2.5 0 014.5 3H12v17H4.5A2.5 2.5 0 012 17.5v-12z"/><path d="M22 5.5A2.5 2.5 0 0019.5 3H12v17h7.5a2.5 2.5 0 002.5-2.5v-12z"/><path d="M16 9h.01M16 12v4"/></svg>`,
+    tabHistory: (active) => `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="${active ? '#d82d8b' : '#64748b'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 103-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>`,
+    tabUtils: (active) => `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="${active ? '#d82d8b' : '#64748b'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>`,
+    eye: (hidden) => hidden
+      ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a21.77 21.77 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a21.8 21.8 0 01-2.16 3.19"/><path d="M1 1l22 22"/></svg>`
+      : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
+    syncIcon: () => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 01-9 9 9.75 9.75 0 01-6.74-2.74L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 019-9 9.75 9.75 0 016.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>`,
     headset: () => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0116 0v1"/><rect x="2" y="13" width="4" height="6" rx="2"/><rect x="18" y="13" width="4" height="6" rx="2"/><path d="M20 19a3 3 0 01-3 3h-3"/></svg>`,
     homeOutline: () => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5"/></svg>`,
     bell: () => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>`,
@@ -562,6 +566,8 @@
     return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
 
+  const DEFAULT_SYNC_CHANNEL = 'momo-htms-thong26';
+
   const INITIAL_STATE = () => ({
     demoMode: 'mvp',
     root: 'splash',
@@ -575,6 +581,9 @@
     activeScenario: null,
     ecomVoucherApplied: true,
     ecomPayMethod: 'SPayLater',
+    syncChannel: DEFAULT_SYNC_CHANNEL,
+    syncedMsgIds: [],
+    lastSyncAt: null,
     pushPrefs: { onLinkOpen: true, onShopeeRecorded: true, onPayoutDone: true, onRejectedReason: true },
     notifications: [
       { id: 'n1', orderId: '#2612054CS2CHFK', type: 'ok', unread: true, time: '07/12 · 09:15', title: 'Tiền hoàn +594đ đã về Túi Thần Tài', body: 'Đơn Shopee #2612054CS2CHFK hoàn nhanh 48H.' },
@@ -841,15 +850,13 @@
 
     const services = [
       { ico: ICO.transfer(), bg: '#fce7f3', label: 'Chuyển tiền' },
-      { ico: ICO.bank(), bg: '#e0f2fe', label: 'Chuyển Ngân hàng' },
+      { ico: ICO.bank(), bg: '#e0f2fe', label: 'Chuyển NH' },
       { ico: ICO.bill(), bg: '#ccfbf1', label: 'Hóa đơn' },
-      { ico: ICO.phone(), bg: '#dbeafe', label: 'Nạp điện thoại' },
+      { ico: ICO.htmsBag(24), bg: '#dcfce7', label: 'Hoàn Tiền Mua Sắm', highlight: true, hot: '48H', action: "App.goHTMS('home')" },
+      { ico: ICO.phone(), bg: '#dbeafe', label: 'Nạp ĐT' },
       { ico: ICO.data(), bg: '#e0e7ff', label: 'Data 4G/5G' },
       { ico: ICO.wallet(), bg: '#f3e8ff', label: 'Ví Trả Sau' },
       { ico: ICO.ticket(), bg: '#ffedd5', label: 'Vé xem phim' },
-      { ico: ICO.travel(), bg: '#e0f2fe', label: 'Du lịch - Đi lại' },
-      { ico: ICO.htmsBag(25), bg: '#dcfce7', label: 'Hoàn Tiền Mua Sắm', highlight: true, hot: '48H', action: "App.goHTMS('home')" },
-      { ico: ICO.tabUtils(false), bg: '#f3f4f6', label: 'Xem thêm' },
     ];
 
     return `
@@ -873,7 +880,7 @@
 
             <div class="wallet-card">
               <div class="wallet-strip">
-                <button class="eye-btn" onclick="App.toggleBalance()" title="Ẩn/hiện số dư">${S.hideBalance ? '•••' : '👁'}</button>
+                <button class="eye-btn" onclick="App.toggleBalance()" title="Ẩn/hiện số dư">${ICO.eye(S.hideBalance)}</button>
                 <div class="w-col w-col-htms" onclick="App.goHTMS('history')">
                   <span class="w-new-pill">48H</span>
                   <div class="w-title">Tiền đã hoàn</div>
@@ -905,10 +912,9 @@
           </div>
 
           <div class="momo-service-grid" style="grid-template-columns:repeat(4,1fr);">
-            ${services.slice(0, 8).concat([services[8]]).map((s) => `
+            ${services.map((s) => `
               <button class="svc-item ${s.highlight ? 'highlight' : ''}" onclick="${s.action || ''}">
-                ${s.hot ? `<span class="svc-hot">${s.hot}</span>` : ''}
-                <div class="svc-ico" style="background:${s.bg};">${s.ico}</div>
+                <div class="svc-ico" style="background:${s.bg};">${s.hot ? `<span class="svc-hot">${s.hot}</span>` : ''}${s.ico}</div>
                 <span>${s.label}</span>
               </button>`).join('')}
           </div>
@@ -1175,6 +1181,9 @@
 
       <div style="padding:10px 14px 2px;display:flex;justify-content:space-between;align-items:center;">
         <span style="font-size:14px;font-weight:800;color:#111827;">Lịch sử hoàn tiền</span>
+        <button onclick="App.syncNow(true)" style="border:0;background:#fdf2f8;color:#d82d8b;border-radius:99px;padding:4px 9px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-family:inherit;">
+          ${ICO.syncIcon()} Đồng bộ
+        </button>
       </div>
 
       <div class="hist-search-box">
@@ -1251,6 +1260,22 @@
       </div>
 
       <div class="htms-card" style="margin-top:8px;">
+        <div class="htms-card-head">
+          <h3>Đồng bộ Share từ Shopee</h3>
+          <span class="sync-live-pill"><span class="sync-live-dot"></span>Đang lắng nghe</span>
+        </div>
+        <div style="font-size:11.5px;color:#475569;line-height:1.4;">
+          Chia sẻ link từ Shopee qua Phím tắt iPhone sẽ tự ghi nhận vào <b>Lịch sử hoàn</b> mà không thoát Shopee.
+        </div>
+        <div class="sync-code-box">https://ntfy.sh/${esc(S.syncChannel || DEFAULT_SYNC_CHANNEL)}</div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-secondary" style="flex:1;padding:8px;font-size:11.5px;" onclick="App.copyText('https://ntfy.sh/${esc(S.syncChannel || DEFAULT_SYNC_CHANNEL)}')">Sao chép URL</button>
+          <button class="btn-primary" style="flex:1;padding:8px;font-size:11.5px;" onclick="App.syncNow(true)">Đồng bộ ngay</button>
+        </div>
+        <button style="width:100%;margin-top:7px;padding:7px;border:1px dashed #f9a8d4;background:#fff0f7;color:#a50064;border-radius:10px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;" onclick="App.sendTestSync()">Gửi thử 1 đơn Shopee đồng bộ</button>
+      </div>
+
+      <div class="htms-card">
         <div class="htms-card-head">
           <h3>Thông báo theo mốc đơn</h3>
           <span style="font-size:10.5px;font-weight:800;color:${perm === 'granted' ? '#16a34a' : '#d82d8b'};">${perm === 'granted' ? 'Đã bật' : 'Chưa bật'}</span>
@@ -1930,13 +1955,198 @@
     },
     copyText(txt) { if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {}); pushMoMoNotification('Đã sao chép', txt, null, 'info', 2200, false); },
     copyLogs() { const json = JSON.stringify(S.logs, null, 2); if (navigator.clipboard) navigator.clipboard.writeText(json).catch(() => {}); pushMoMoNotification('Đã sao chép Log', `${S.logs.length} sự kiện.`, null, 'info', 2800, false); },
+    syncNow(manual = false) { pollSyncInbox(manual); },
+    sendTestSync() {
+      const ch = S.syncChannel || DEFAULT_SYNC_CHANNEL;
+      fetch(`https://ntfy.sh/${encodeURIComponent(ch)}`, {
+        method: 'POST',
+        body: JSON.stringify({
+          url: 'https://shopee.vn/Ao-Khoac-Cardigan-Len-Form-Rong-i.123456.987654321',
+          text: 'Áo Khoác Cardigan Len Form Rộng Shopee Mall https://shopee.vn/Ao-Khoac-Cardigan-Len-Form-Rong-i.123456.987654321',
+        }),
+      })
+        .then(() => setTimeout(() => pollSyncInbox(true), 400))
+        .catch(() => pushMoMoNotification('Chưa kết nối được', 'Kiểm tra mạng rồi bấm Đồng bộ ngay.', null, 'fail', 3000, false));
+    },
     resetDemo() { localStorage.removeItem(STORAGE_KEY); S = INITIAL_STATE(); window.__htmsEvents = S.logs; closeSheet(); hideOsToast(); render(); },
     closeSheet,
     hideOsToast,
   };
 
-  track('mvp_session_started', { version: 'native_momo_v4' });
+  /* ================= BACKGROUND iOS SHORTCUT SYNC (ZERO-APP-SWITCH) ================= */
+  let syncEventSource = null;
+  let syncBusy = false;
+
+  function formatUnixTime(sec) {
+    if (!sec) return nowFormatted();
+    const d = new Date(sec * 1000);
+    const pad = (x) => String(x).padStart(2, '0');
+    return `${pad(d.getHours())}:${pad(d.getMinutes())} - ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+  }
+
+  function ingestSyncedShare(msgId, rawPayload, unixSec) {
+    if (!msgId || !rawPayload) return false;
+    if (!Array.isArray(S.syncedMsgIds)) S.syncedMsgIds = [];
+    if (S.syncedMsgIds.includes(msgId)) return false;
+
+    let candidateUrl = '';
+    let candidateText = '';
+    const trimmed = String(rawPayload).trim();
+
+    if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+      try {
+        const obj = JSON.parse(trimmed);
+        candidateUrl = String(obj.url || obj.u || obj.expanded_url || '').trim();
+        candidateText = String(obj.text || obj.raw || obj.title || '').trim();
+      } catch (_) {
+        candidateText = trimmed;
+      }
+    } else {
+      candidateText = trimmed;
+    }
+
+    const combined = [candidateText, candidateUrl].filter(Boolean).join(' ').trim();
+    const urlMatches = combined.match(/https?:\/\/[^\s"'<>]+/gi) || [];
+    const targetLink = candidateUrl || urlMatches[0] || '';
+    if (!targetLink) {
+      S.syncedMsgIds.push(msgId);
+      saveState();
+      return false;
+    }
+
+    const cleanTitle = candidateText
+      .replace(/https?:\/\/[^\s"'<>]+/gi, '')
+      .replace(/Xem ngay trên Shopee!?/gi, '')
+      .replace(/[\r\n]+/g, ' ')
+      .trim();
+
+    const sc = verifyRealShopeeInput(cleanTitle ? `${cleanTitle} ${targetLink}` : targetLink);
+    S.syncedMsgIds.push(msgId);
+    if (S.syncedMsgIds.length > 100) S.syncedMsgIds = S.syncedMsgIds.slice(-100);
+
+    const newId = '#2612SH' + String(msgId).replace(/[^A-Za-z0-9]/g, '').slice(-5).toUpperCase();
+    const buyTime = formatUnixTime(unixSec);
+
+    if (sc.verdict === 'no') {
+      S.orders.unshift({
+        id: newId,
+        title: `Mã phiên: ${newId}`,
+        productName: sc.title || cleanTitle || 'Link chia sẻ từ Shopee',
+        sub: 'Shopee · Share iPhone',
+        sourceUrl: targetLink,
+        cb: 0,
+        estLabel: '0đ',
+        status: 'rejected',
+        step: 2,
+        fast48h: false,
+        buyTime,
+        reasonTitle: sc.verdictTitle || 'Link không đủ điều kiện hoàn tiền',
+        reasonDetail: sc.verdictDesc || 'Link chia sẻ từ Shopee Video / Live / Giỏ hàng bị loại theo quy định MoMo.',
+        reasonRule: 'Quy định 01 & 02 · Không mua qua Shopee Live/Video hoặc Gộp giỏ.',
+        disputed: false,
+        timeline: [
+          { step: 1, title: 'Nhận link share từ Shopee (iPhone)', time: buyTime, push: 'Đã kiểm tra tự động', done: true },
+          { step: 2, title: 'Bị chặn 0đ (Vi phạm điều kiện)', time: buyTime, push: 'Đã báo lý do trên Shopee', fail: true },
+        ],
+      });
+      track('f1_ios_share_synced', { verdict: 'no', via: 'background_sync' });
+      saveState();
+      pushMoMoNotification('Đã đồng bộ · Link không hợp lệ (0đ)', `${sc.title || 'Đơn Shopee'} bị loại do vi phạm quy định.`, newId, 'fail', 5500, true);
+      return true;
+    }
+
+    S.orders.unshift({
+      id: newId,
+      title: `Mã phiên: ${newId}`,
+      productName: sc.title || cleanTitle || 'Sản phẩm Shopee vừa share',
+      sub: 'Shopee · Share iPhone',
+      sourceUrl: targetLink,
+      cb: sc.estMid || 12000,
+      estLabel: `${vnd(sc.estMin || 8000)} – ${vnd(sc.estMax || 16000)}`,
+      status: 'tracking',
+      step: 1,
+      fast48h: true,
+      buyTime,
+      timeline: [
+        { step: 1, title: 'Đã share từ Shopee & bật theo dõi', time: buyTime, push: 'Đã xác nhận ngay trên Shopee', done: true },
+        { step: 2, title: 'Chờ Shopee ghi nhận đơn (≤48H)', time: 'Chờ thanh toán 1 đơn riêng', push: null, done: false },
+      ],
+    });
+    track('f1_ios_share_synced', { verdict: sc.verdict || 'ok', via: 'background_sync' });
+    saveState();
+    pushMoMoNotification('Đã đồng bộ đơn từ Shopee!', `${sc.title || newId} · Ước tính ${vnd(sc.estMin || 8000)} – ${vnd(sc.estMax || 16000)}.`, newId, 'ok', 6000, true);
+    return true;
+  }
+
+  function pollSyncInbox(manual = false) {
+    if (syncBusy || typeof fetch === 'undefined') return;
+    const ch = (S.syncChannel || DEFAULT_SYNC_CHANNEL).trim();
+    if (!ch || window.location.protocol === 'file:') return;
+    syncBusy = true;
+    fetch(`https://ntfy.sh/${encodeURIComponent(ch)}/json?poll=1&since=24h`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.text() : ''))
+      .then((txt) => {
+        let added = 0;
+        if (txt) {
+          txt
+            .split('\n')
+            .map((l) => l.trim())
+            .filter(Boolean)
+            .forEach((line) => {
+              try {
+                const ev = JSON.parse(line);
+                if (ev && ev.event === 'message' && ev.message) {
+                  if (ingestSyncedShare(ev.id, ev.message, ev.time)) added += 1;
+                }
+              } catch (_) {}
+            });
+        }
+        S.lastSyncAt = timeHHMM();
+        if (added > 0) {
+          render();
+        } else if (manual) {
+          pushMoMoNotification('Đã kiểm tra đồng bộ', 'Chưa có link mới nào vừa share từ Shopee.', null, 'info', 2500, false);
+        }
+      })
+      .catch(() => {
+        if (manual) pushMoMoNotification('Không thể đồng bộ', 'Kiểm tra kết nối mạng rồi thử lại.', null, 'fail', 2500, false);
+      })
+      .finally(() => {
+        syncBusy = false;
+      });
+  }
+
+  function startLiveSyncListener() {
+    if (window.location.protocol === 'file:') return;
+    const ch = (S.syncChannel || DEFAULT_SYNC_CHANNEL).trim();
+    if (!ch) return;
+    pollSyncInbox(false);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') pollSyncInbox(false);
+    });
+    window.addEventListener('focus', () => pollSyncInbox(false));
+    if (typeof EventSource !== 'undefined') {
+      try {
+        if (syncEventSource) syncEventSource.close();
+        syncEventSource = new EventSource(`https://ntfy.sh/${encodeURIComponent(ch)}/sse`);
+        syncEventSource.onmessage = (e) => {
+          try {
+            const ev = JSON.parse(e.data);
+            if (ev && ev.event === 'message' && ev.message) {
+              if (ingestSyncedShare(ev.id, ev.message, ev.time)) render();
+            }
+          } catch (_) {}
+        };
+      } catch (_) {}
+    }
+  }
+
+  track('mvp_session_started', { version: 'native_momo_v5' });
   const qs = new URLSearchParams(window.location.search);
+  if (qs.get('sync')) {
+    S.syncChannel = qs.get('sync').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48) || DEFAULT_SYNC_CHANNEL;
+    saveState();
+  }
   const incomingShare = [qs.get('share_title'), qs.get('share_text'), qs.get('share_url'), qs.get('url'), qs.get('text')].filter(Boolean).join(' ').trim();
   const demoParam = qs.get('demo');
 
@@ -1952,4 +2162,6 @@
   else if (demoParam === 'history') { window.App.goHTMS('history'); }
   else if (demoParam === 'utils') { window.App.goHTMS('utils'); }
   else { render(); }
+
+  startLiveSyncListener();
 })();
