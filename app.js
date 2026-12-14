@@ -207,10 +207,10 @@
         <path d="M74 62C74 44 87 30 105 30C123 30 136 44 136 62" stroke="#A50064" stroke-width="7.5" stroke-linecap="round"/>
         <rect x="52" y="58" width="106" height="90" rx="20" fill="url(#gBagDS)"/>
         <rect x="60" y="66" width="90" height="74" rx="14" fill="rgba(255,255,255,0.12)"/>
-        <text x="105" y="100" text-anchor="middle" fill="#fff" font-size="14" font-weight="800" font-family="-apple-system, sans-serif">HOÀN TIỀN</text>
-        <text x="105" y="121" text-anchor="middle" fill="#FDE047" font-size="14.5" font-weight="800" font-family="-apple-system, sans-serif">BIẾT CHẮC</text>
-        <circle cx="154" cy="134" r="22" fill="#15803D" stroke="#fff" stroke-width="3.5"/>
-        <path d="M145 134L151.5 140.5L164 127.5" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="105" y="96" text-anchor="middle" fill="#fff" font-size="13.5" font-weight="800" font-family="-apple-system, sans-serif">HOÀN TIỀN</text>
+        <text x="105" y="116" text-anchor="middle" fill="#FDE047" font-size="13" font-weight="800" font-family="-apple-system, sans-serif">BIẾT CHẮC</text>
+        <circle cx="160" cy="139" r="20" fill="#15803D" stroke="#fff" stroke-width="3.5"/>
+        <path d="M152 139L158 145L169 133" stroke="#fff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`,
     emptyBox: () => `
       <svg width="86" height="86" viewBox="0 0 100 100" fill="none">
@@ -947,19 +947,19 @@
           <h1 class="splash-title">Biết Chắc Trước Khi Mua<br/><span>Tiền Về Ví, Dùng Mọi Nơi!</span></h1>
           <p class="splash-sub">Kiểm tra điều kiện hoàn tiền trong 1 giây · Theo dõi rõ từng mốc đến khi chốt đơn.</p>
 
-          <div class="splash-deal-pill">
+          <div class="splash-partners">
             ${BRAND_SVG.shopee(22)}
-            <span>Shopee · Hoàn 2,5% – 6,6% · Tạm ứng 48H</span>
+            <span style="font-size:12px;font-weight:700;color:#2b1024;">Shopee · Hoàn 2,5% – 6,6% · Tạm ứng 48H</span>
           </div>
 
           <button class="splash-cta" onclick="App.enterFromSplash()">Mở Hoàn Tiền Mua Sắm →</button>
         </div>
 
-        <div class="splash-footer">
-          <div class="splash-momo-mark">mo<br/>mo</div>
-          <div>
-            <b>Hoàn Tiền Mua Sắm</b>
-            <span>Tiền thật về Ví MoMo · Dùng mọi nơi</span>
+        <div class="splash-footer-brand">
+          <div class="momo-square-logo">mo<br/>mo</div>
+          <div style="text-align:left;">
+            <div style="font-size:12.5px;font-weight:800;color:#2b1024;line-height:1.2;">Hoàn Tiền Mua Sắm</div>
+            <div style="font-size:11px;font-weight:700;color:#a50064;">Tiền thật về Ví MoMo · Dùng mọi nơi</div>
           </div>
         </div>
       </div>
