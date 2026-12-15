@@ -11,15 +11,21 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'momo_htms_native_v6';
-  const SPLASH_SEEN_KEY = 'momo_htms_splash_seen_v6';
+  const STORAGE_KEY = 'momo_htms_native_v7';
+  const SPLASH_SEEN_KEY = 'momo_htms_splash_seen_v7';
   const DEFAULT_SYNC_CHANNEL = 'momo-htms-thong26';
   const RATE_MIN = 0.025;
   const RATE_MAX = 0.066;
-  const RATE_CAP = 30000;
-  const RATE_TEXT = '2,5% – 6,6% giá thực trả (tối đa 30.000đ/đơn · không tính phí ship)';
+  const RATE_CAP = 10400;
+  const MONTHLY_FAST48H_CAP = 100000;
+  const RATE_TEXT = '2,5% – 6,6% giá thực trả (tối đa 10.400đ/đơn · số thực tế có thể khác ước tính)';
 
   const vnd = (n) => Math.round(n || 0).toLocaleString('vi-VN') + 'đ';
+  const formatRangeText = (minAmt, maxAmt) => {
+    if (!maxAmt || maxAmt <= 0) return '0đ';
+    if (minAmt >= maxAmt) return `Tối đa ${vnd(maxAmt)}`;
+    return `${vnd(minAmt)} – ${vnd(maxAmt)}`;
+  };
   const cbBucket = (n) => (n <= 0 ? '0' : n < 5000 ? '<5k' : n < 20000 ? '5k-20k' : '20k+');
   const esc = (s) =>
     String(s == null ? '' : s)
@@ -246,17 +252,17 @@
       rules: [
         { state: 'pass', text: 'Tài khoản MoMo đã định danh (eKYC)' },
         { state: 'pass', text: 'Link sản phẩm Shopee hợp lệ · Giữ được voucher shop -30.000đ' },
-        { state: 'info', text: 'Cần giữ: Giỏ trống · Đặt 1 đơn riêng · Thanh toán trong 30 phút' },
+        { state: 'info', text: 'Cần giữ: Giỏ trống trước khi mở · Thanh toán trong 30 phút · Không qua Live/Video' },
       ],
     },
     cart_1m: {
       key: 'cart_1m',
       isRealUrl: false,
       verdict: 'no',
-      verdictTitle: 'KHÔNG ĐỦ ĐIỀU KIỆN · KHÔNG HOÀN KHI GỘP ĐƠN',
-      verdictDesc: 'Đơn gộp nhiều shop trong giỏ hàng vi phạm quy định "01 link = 01 đơn riêng".',
+      verdictTitle: 'KHÔNG ĐỦ ĐIỀU KIỆN · HÀNG ĐÃ THÊM SẴN VÀO GIỎ',
+      verdictDesc: 'Sản phẩm đã thêm sẵn vào giỏ Shopee trước khi mở từ MoMo không gắn được phiên hoàn tiền (0đ).',
       platform: 'Shopee',
-      title: 'Giỏ hàng 4 món · Nhiều shop (Gộp mã -25%)',
+      title: 'Giỏ có sẵn 4 món từ trước (1tr · Mã -25%)',
       price: 1000000,
       voucherDiscount: 250000,
       netPrice: 750000,
@@ -265,19 +271,19 @@
       estMid: 0,
       rateMin: 0,
       rateMax: 0,
-      rateLabel: '0đ · Không áp dụng khi thanh toán chung giỏ nhiều shop',
+      rateLabel: '0đ · Phải để giỏ trống trước khi mở Shopee từ MoMo',
       url: 'https://shopee.vn/cart',
       fast48h: false,
       fixGuideTitle: 'Cách để đơn này được hoàn tiền',
       fixGuideSteps: [
-        'Tách 1 món cần mua ra khỏi giỏ cũ (hoặc để giỏ trống) rồi dán link riêng món đó vào MoMo.',
-        'Đặt riêng 1 đơn duy nhất trong 30 phút để MoMo ghi nhận.',
-        'Lưu ý: Nếu gộp giỏ giúp giảm 250.000đ (lớn hơn tiền hoàn tối đa 30.000đ), bạn nên cân nhắc giữ mã -25% trên Shopee.',
+        'Xóa các món khỏi giỏ cũ (để giỏ trống hoàn toàn), sau đó mở lại Shopee từ MoMo.',
+        'Thêm lại sản phẩm vào giỏ trong cùng phiên và thanh toán trong 30 phút (mua nhiều shop sẽ tách thành từng đơn theo shop, mỗi đơn tối đa 10.400đ).',
+        'Lưu ý: Nếu bỏ ra thêm lại làm mất mã -25% (-250.000đ), bạn nên ưu tiên giữ mã giảm Shopee vì lớn hơn nhiều so với trần hoàn 10.400đ/đơn.',
       ],
       rules: [
-        { state: 'fail', text: 'Chưa đạt: Vi phạm quy định "01 link = 01 đơn riêng biệt"' },
-        { state: 'fail', text: 'Chưa đạt: Giỏ hàng đang có sẵn sản phẩm từ nhiều shop' },
-        { state: 'info', text: 'So sánh nhanh: Mã -25% (-250.000đ) lớn hơn mức trần hoàn 30.000đ' },
+        { state: 'fail', text: 'Chưa đạt: Các sản phẩm này đã nằm sẵn trong giỏ trước khi mở từ MoMo' },
+        { state: 'info', text: 'Nhiều shop trong cùng phiên: Nếu để giỏ trống rồi mở mới từ MoMo và thêm lại, Shopee tách từng đơn theo shop (tối đa 10.400đ/đơn)' },
+        { state: 'info', text: 'So sánh nhanh: Mã -25% (-250.000đ) lớn hơn nhiều so với trần hoàn 10.400đ/đơn' },
       ],
     },
     flash_live: {
@@ -554,7 +560,7 @@
       rules: [
         { state: 'pass', text: 'Đã kiểm: Tên miền Shopee hợp lệ, không thuộc Video / Live / Giỏ hàng' },
         { state: 'pass', text: 'Đã kiểm: Tài khoản MoMo đã định danh (eKYC)' },
-        { state: 'info', text: 'Cần giữ: Giỏ hàng trống & chỉ thanh toán 1 đơn riêng biệt' },
+        { state: 'info', text: 'Cần giữ: Giỏ hàng trống trước khi mở Shopee từ MoMo' },
         { state: 'info', text: 'Cần giữ: Thanh toán liền mạch trong 30 phút, không bấm link khác' },
       ],
     };
@@ -563,13 +569,13 @@
   /* ================= COMPLETE 13 OFFICIAL RULES (8 COMPACT CARDS) ================= */
   const MOMO_RULES_HANDBOOK = [
     { num: '01', title: 'Không mua qua Shopee Live, Video, Flash Sale', detail: 'Đơn từ Video/Live/Flash Sale bị ghi đè nguồn đối tác → 0đ hoàn tiền.' },
-    { num: '02', title: 'Giỏ hàng trống · 01 link = 01 đơn riêng biệt', detail: 'Không dùng hàng đã thêm sẵn vào giỏ cũ, không gộp nhiều shop trong cùng lần thanh toán.' },
+    { num: '02', title: 'Để giỏ hàng trống trước khi mở Shopee từ MoMo', detail: 'Không thanh toán món đã bỏ sẵn trong giỏ từ trước. Nếu mở mới từ MoMo rồi thêm nhiều shop trong cùng phiên, Shopee tách thành từng đơn riêng theo shop (mỗi đơn tối đa 10.400đ).' },
     { num: '03', title: 'Danh mục không áp dụng hoàn tiền', detail: 'Không hoàn: thẻ nạp, e-voucher, dịch vụ số, vàng miếng, sữa công thức dưới 24 tháng.' },
     { num: '04', title: 'Thanh toán liền mạch trong 30 phút', detail: 'Đóng app Shopee chạy nền trước khi mở từ MoMo, tắt AdBlock và không bấm link khác giữa chừng.' },
-    { num: '05', title: 'Cách tính hoàn: 2,5% – 6,6% giá thực trả · Trần 30.000đ', detail: 'Tính sau khi trừ voucher & Shopee Xu, không tính phí vận chuyển. Hỗ trợ COD, SPayLater, Ngân hàng.' },
-    { num: '06', title: 'Phân biệt Tạm ứng 48H và Chốt đơn 60–120 ngày', detail: 'Hoàn Nhanh 48H là tiền MoMo tạm ứng sau khi đơn hợp lệ (với COD: sau khi giao & thanh toán). Tiền chỉ chốt vĩnh viễn sau khi MoMo kiểm tra xong với Shopee (60–120 ngày).' },
+    { num: '05', title: 'Mức hoàn 2,5% – 6,6% · Trần tối đa 10.400đ/đơn', detail: 'Tính theo giá trị đơn sau voucher & Shopee Xu; số thực tế có thể khác ước tính ban đầu. Hỗ trợ COD, SPayLater, Ngân hàng.' },
+    { num: '06', title: 'Hoàn Nhanh 48H: tối đa 100.000đ/tháng · Chốt 60–120 ngày', detail: 'Tạm ứng 48H tối đa 100.000đ/tháng/ví (vượt 100k tự chuyển về hoàn bình thường). Kết quả đối soát chốt trong 60 ngày (Unilever, du lịch, vé máy bay tối đa 120 ngày).' },
     { num: '07', title: 'Định danh eKYC · Liên kết ngân hàng · Mở Túi trong 45 ngày', detail: 'Tài khoản cần định danh eKYC, liên kết ngân hàng và mở Túi Thần Tài trong 45 ngày để nhận thưởng.' },
-    { num: '08', title: 'Hủy đơn / Trả hàng / Hoàn tiền 1 phần → Thu hồi tạm ứng', detail: 'Theo chính sách Shopee, khi đơn phát sinh hủy hoặc trả hàng/hoàn tiền 1 phần, toàn bộ hoa hồng đơn đó bị hủy nên MoMo thu hồi toàn bộ khoản tiền tạm ứng.' },
+    { num: '08', title: 'Trả hàng / Hủy đơn → Thu hồi trong 7 ngày · Tra soát 5–10 ngày', detail: 'Khi đơn phát sinh hủy hoặc trả hàng/hoàn tiền 1 phần, MoMo thu hồi toàn bộ tiền tạm ứng trong 7 ngày. Đơn chưa ghi nhận hỗ trợ khiếu nại trong 5–10 ngày.' },
   ];
 
   const BRANDS_48H = [
@@ -612,8 +618,8 @@
         title: 'Mã đơn: #2612089REV01',
         productName: 'Giày Thể Thao Chạy Bộ (250.000đ)',
         sub: 'Shopee',
-        cb: 12500,
-        estLabel: '12.500đ (5,0%)',
+        cb: 10400,
+        estLabel: '10.400đ (trần/đơn)',
         status: 'revoked',
         step: 5,
         fast48h: false,
@@ -621,16 +627,16 @@
         buyTs: Date.parse('2026-12-06T20:15:00+07:00'),
         buyTime: '20:15 - 06/12/2026',
         reasonTitle: 'Đơn có trả hàng / hoàn tiền 1 phần trên Shopee',
-        reasonDetail: 'Theo chính sách Shopee, khi đơn phát sinh trả hàng hoặc hoàn tiền 1 phần, toàn bộ hoa hồng đơn đó bị hủy nên MoMo thu hồi toàn bộ 12.500đ tiền tạm ứng 48H.',
-        reasonRule: 'Quy định 08 · Hủy đơn / Trả hàng / Hoàn tiền 1 phần → Thu hồi tạm ứng.',
+        reasonDetail: 'Theo điều khoản HTMS, khi đơn phát sinh trả hàng hoặc hoàn tiền 1 phần, toàn bộ hoa hồng đơn đó bị hủy nên MoMo thu hồi toàn bộ 10.400đ tiền tạm ứng 48H trong vòng 7 ngày.',
+        reasonRule: 'Quy định 08 · Trả hàng / Hủy đơn → Thu hồi tạm ứng trong 7 ngày.',
         ruleNum: '08',
         disputed: false,
         timeline: [
           { step: 1, title: 'Đã mở link & đặt đơn Shopee', time: '20:15 · 06/12', sub: 'Đã ghi nhận phiên mua sắm', done: true },
           { step: 2, title: 'Shopee đã ghi nhận đơn', time: '00:30 · 07/12', sub: 'Sau 4 giờ · Đủ điều kiện theo dõi', done: true },
           { step: 3, title: 'Giao hàng thành công', time: '14:00 · 08/12', sub: 'Đơn đã giao · Bắt đầu thời hạn đổi trả', done: true },
-          { step: 4, title: 'Tạm ứng 48H (+12.500đ · Tiền tạm ứng)', time: '10:00 · 09/12', sub: 'Chưa chốt cuối · Vẫn kiểm tra đổi trả với Shopee', done: true },
-          { step: 5, title: 'Không được hoàn · Thu hồi tạm ứng (-12.500đ)', time: '14:20 · 11/12', sub: 'Phát sinh trả hàng / hoàn tiền 1 phần trên Shopee', push: 'Đã báo lý do thu hồi', fail: true },
+          { step: 4, title: 'Tạm ứng 48H (+10.400đ · Tiền tạm ứng)', time: '10:00 · 09/12', sub: 'Chạm trần 10.400đ/đơn · Vẫn kiểm tra đổi trả với Shopee', done: true },
+          { step: 5, title: 'Không được hoàn · Thu hồi tạm ứng (-10.400đ)', time: '14:20 · 11/12', sub: 'Phát sinh trả hàng / hoàn tiền 1 phần · Thu hồi trong 7 ngày', push: 'Đã báo lý do thu hồi', fail: true },
         ],
       },
       {
@@ -728,7 +734,7 @@
 
   function createDefaultNotifs() {
     return [
-      { id: 'n3', orderId: '#2612089REV01', type: 'fail', unread: true, time: '11/12 · 14:20', title: 'Đơn #2612089REV01 không được hoàn (-12.500đ)', body: 'Lý do: Đơn có trả hàng / hoàn tiền 1 phần trên Shopee.' },
+      { id: 'n3', orderId: '#2612089REV01', type: 'fail', unread: true, time: '11/12 · 14:20', title: 'Đơn #2612089REV01 không được hoàn (-10.400đ)', body: 'Lý do: Đơn có trả hàng / hoàn tiền 1 phần trên Shopee (thu hồi trong 7 ngày).' },
       { id: 'n1', orderId: '#2612054CS2CHFK', type: 'ok', unread: true, time: '07/12 · 15:15', title: 'Tạm ứng 48H +594đ về Túi Thần Tài', body: 'Đơn Shopee #2612054CS2CHFK · Chờ chốt cuối với Shopee sau 60–120 ngày.' },
       { id: 'n2', orderId: '#2612054AUJX16S', type: 'ok', unread: false, time: '07/12 · 14:10', title: 'Đã chốt +1.947đ về Túi Thần Tài', body: 'Đơn Shopee #2612054AUJX16S hoàn tất kiểm tra đơn.' },
     ];
@@ -831,19 +837,26 @@
     const orders = activeOrdersList();
     let done = 0;
     let fast48 = 0;
+    let fast48Month = 0;
     let pending = 0;
     let activeTrackingCount = 0;
+    const decStart = Date.parse('2026-12-01T00:00:00+07:00');
     orders.forEach((o) => {
       if (o.status === 'done') {
         done += o.cb;
-        if (o.fast48h) fast48 += o.cb;
+        if (o.fast48h) {
+          fast48 += o.cb;
+          if (!o.buyTs || o.buyTs >= decStart) fast48Month += o.cb;
+        }
       } else if (o.status === 'tracking') {
         pending += o.cb;
         activeTrackingCount += 1;
       }
     });
+    const fast48Remaining = Math.max(0, MONTHLY_FAST48H_CAP - fast48Month);
+    const fast48Pct = Math.min(100, Math.round((fast48Month / MONTHLY_FAST48H_CAP) * 100));
     const unreadNotifs = S.demoMode === 'control' ? 0 : S.notifications.filter((n) => n.unread).length;
-    return { done, fast48, pending, activeTrackingCount, unreadNotifs };
+    return { done, fast48, fast48Month, fast48Remaining, fast48Pct, pending, activeTrackingCount, unreadNotifs };
   }
 
   let toastTimer = null;
@@ -915,7 +928,7 @@
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px;">
         <button class="btn-secondary" style="padding:9px;font-size:11.5px;" onclick="App.openScenario('valid_300k')">1. Đơn 300k</button>
-        <button class="btn-secondary" style="padding:9px;font-size:11.5px;" onclick="App.openScenario('cart_1m')">2. Gộp giỏ 1tr</button>
+        <button class="btn-secondary" style="padding:9px;font-size:11.5px;" onclick="App.openScenario('cart_1m')">2. Giỏ sẵn 1tr</button>
         <button class="btn-secondary" style="padding:9px;font-size:11.5px;" onclick="App.demoOpenTrackedOrder()">3. Theo dõi đơn</button>
         <button class="btn-secondary" style="padding:9px;font-size:11.5px;" onclick="App.openOrderDetail('#2612089REV01')">4. Đơn thu hồi</button>
       </div>
@@ -1136,7 +1149,7 @@
           <div id="pasteHelperMsg" style="display:none;margin-top:6px;font-size:11px;color:#b91c1c;font-weight:600;"></div>
           <div class="scenario-chips" style="margin-top:8px;">
             <button class="sc-chip" onclick="App.openScenario('valid_300k')">Đơn 300k</button>
-            <button class="sc-chip bad" onclick="App.openScenario('cart_1m')">Gộp giỏ 1tr</button>
+            <button class="sc-chip bad" onclick="App.openScenario('cart_1m')">Giỏ sẵn 1tr</button>
             <button class="sc-chip bad" onclick="App.openScenario('flash_live')">Live / Video</button>
           </div>
         </div>
@@ -1153,6 +1166,14 @@
             <span style="display:inline-flex;align-items:center;gap:4px;">${ICO.fast48h()} Tạm ứng 48H &amp; Đã chốt</span>
             <span>${vnd(totals.fast48)}</span>
           </div>
+          ${
+            isMvp
+              ? `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed #f3e8ff;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#475569;">
+                  <span>Hạn mức Hoàn nhanh 48H tháng này</span>
+                  <b style="color:#a50064;">${vnd(totals.fast48Month)} / 100.000đ</b>
+                </div>`
+              : ''
+          }
         </div>
         <div class="cb-tui-bar" onclick="App.toggleAutoTui()">
           <span style="display:inline-flex;align-items:center;gap:7px;">${ICO.tuiPouch()} ${S.autoTui ? 'Tự động hoàn về Túi Thần Tài (Ví MoMo)' : 'Hoàn tiền về Ví MoMo'}</span>
@@ -1284,6 +1305,20 @@
               <span>${vnd(totals.fast48)}</span>
             </div>
             ${
+              !isControl
+                ? `<div style="margin-top:7px;padding-top:7px;border-top:1px dashed #fbcfe8;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#374151;font-weight:700;">
+                      <span>Hạn mức Hoàn nhanh 48H tháng này</span>
+                      <span style="color:#a50064;">${vnd(totals.fast48Month)} / 100.000đ</span>
+                    </div>
+                    <div style="height:6px;border-radius:99px;background:#fce7f3;overflow:hidden;margin:4px 0 3px;">
+                      <div style="height:100%;width:${Math.max(4, totals.fast48Pct)}%;background:linear-gradient(90deg,#a50064,#d82d8b);border-radius:99px;"></div>
+                    </div>
+                    <div style="font-size:10px;color:#475569;line-height:1.3;">Còn <b>${vnd(totals.fast48Remaining)}</b> hoàn nhanh 48H · Vượt 100.000đ/tháng tự chuyển hoàn thường (60 ngày)</div>
+                  </div>`
+                : ''
+            }
+            ${
               totals.pending > 0
                 ? `<div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#a50064;font-weight:700;margin-top:5px;padding-top:5px;border-top:1px dashed #f9a8d4;">
                     <span>Đang theo dõi (ước tính)</span>
@@ -1341,8 +1376,8 @@
                 <div class="hist-order-row" onclick="App.openOrderDetail('${esc(o.id)}')">
                   <div class="brand-svg-box sm">${o.isGift ? BRAND_SVG.gift(38) : BRAND_SVG.shopee(38)}</div>
                   <div class="hist-order-mid">
-                    <b>${esc(o.title)}</b>
-                    <small>${esc(o.sub)} | ${esc(o.buyTime)}</small>
+                    <b>${esc(isControl ? o.title : (o.productName || o.title))}</b>
+                    <small>${isControl ? `${esc(o.sub)} | ${esc(o.buyTime)}` : `${esc(o.id)} · ${esc(o.sub)} | ${esc(o.buyTime)}`}</small>
                     ${
                       o.status === 'revoked' || o.status === 'rejected'
                         ? `<span class="hist-48h-tag fail">Xem lý do ›</span>`
@@ -1501,6 +1536,7 @@
 
     const stepLabels = ['Mở link', 'Sàn nhận', 'Giao xong', 'Tạm ứng', isFail ? 'Không hoàn' : 'Đã chốt'];
 
+    const totals = calcTotals();
     return `
       <div class="htms-wrap">
         <div class="htms-scroll" style="padding-bottom:30px;">
@@ -1510,7 +1546,7 @@
                 <span class="htms-back-circle">←</span>
                 <span>Chi tiết hoàn tiền</span>
               </button>
-              ${renderTopTools(calcTotals())}
+              ${renderTopTools(totals)}
             </div>
           </div>
 
@@ -1529,11 +1565,15 @@
             ${
               isAdvancePaid
                 ? `<div style="margin-top:8px;padding:7px 9px;border-radius:9px;background:#fffbeb;border:1px solid #fde68a;font-size:11px;color:#92400e;line-height:1.38;">
-                    <b>Lưu ý về Tiền tạm ứng 48H:</b> Bạn dùng được ngay số tiền này, nhưng MoMo vẫn đang kiểm tra đơn với Shopee (60–120 ngày). Nếu đơn bị trả hàng/hoàn tiền, khoản tạm ứng sẽ được thu hồi.
+                    <b>Lưu ý về Tiền tạm ứng 48H:</b> Bạn dùng được ngay số tiền này (hạn mức Hoàn nhanh 48H: <b>${vnd(totals.fast48Month)} / 100.000đ</b> tháng này). MoMo vẫn đang kiểm tra đơn với Shopee (60–120 ngày); nếu đơn bị trả hàng/hoàn tiền, khoản tạm ứng sẽ bị thu hồi trong 7 ngày.
                   </div>`
                 : isFinalDone
                 ? `<div style="margin-top:8px;padding:7px 9px;border-radius:9px;background:#f0fdf4;border:1px solid #86efac;font-size:11px;color:#15803d;line-height:1.38;">
                     <b>Đã chốt vĩnh viễn:</b> MoMo và Shopee đã kiểm tra xong đơn này. Số tiền hoàn đã thuộc về bạn và không thể bị thu hồi.
+                  </div>`
+                : !isFail
+                ? `<div style="margin-top:8px;padding:7px 9px;border-radius:9px;background:#fdf2f8;border:1px solid #fbcfe8;font-size:11px;color:#831843;line-height:1.38;">
+                    <b>Hạn mức Hoàn nhanh 48H tháng này:</b> Đã dùng <b>${vnd(totals.fast48Month)} / 100.000đ</b> (còn ${vnd(totals.fast48Remaining)}). Vượt 100.000đ/tháng đơn vẫn được hoàn theo kỳ đối soát thường (60 ngày).
                   </div>`
                 : ''
             }
@@ -1684,9 +1724,9 @@
               ? `<div style="background:#f0fdf4;border:1px solid #86efac;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;">
                   <div>
                     <div style="font-size:11.5px;font-weight:800;color:#15803d;">MoMo ước tính hoàn (2,5% – 6,6%)</div>
-                    <div style="font-size:10.5px;color:#475569;">Tính trên giá thực trả ${vnd(finalPrice)}</div>
+                    <div style="font-size:10.5px;color:#475569;">Tính trên giá thực trả ${vnd(finalPrice)} · Trần 10.400đ/đơn</div>
                   </div>
-                  <b style="font-size:13.5px;color:#15803d;">${vnd(liveCalc.estMin)} – ${vnd(liveCalc.estMax)}</b>
+                  <b style="font-size:13.5px;color:#15803d;">${formatRangeText(liveCalc.estMin, liveCalc.estMax)}</b>
                 </div>`
               : ''
           }
@@ -1725,16 +1765,16 @@
           <div class="brand-svg-box sm">${BRAND_SVG.shopee(38)}</div>
           <div>
             <div style="font-size:14px;font-weight:800;color:#111827;">Mua sắm trên Shopee</div>
-            <div style="font-size:11.5px;color:#15803d;font-weight:700;">Hoàn 2,5% – 6,6% · Tối đa 30.000đ/đơn</div>
+            <div style="font-size:11.5px;color:#15803d;font-weight:700;">Hoàn 2,5% – 6,6% · Tối đa 10.400đ/đơn</div>
           </div>
         </div>
         <button onclick="App.closeSheet()" style="background:none;border:0;font-size:18px;min-width:40px;min-height:40px;cursor:pointer;">✕</button>
       </div>
 
       <div class="rule-compact-list">
-        <div class="rule-compact-row"><span class="f2-rule-dot info">i</span> Để giỏ hàng trống &amp; thanh toán 1 đơn riêng biệt</div>
+        <div class="rule-compact-row"><span class="f2-rule-dot info">i</span> Để giỏ hàng trống trước khi mở Shopee từ MoMo</div>
         <div class="rule-compact-row"><span class="f2-rule-dot info">i</span> Không mở qua Shopee Live, Video hoặc Flash Sale</div>
-        <div class="rule-compact-row"><span class="f2-rule-dot info">i</span> Thanh toán liền mạch trong 30 phút sau khi mở sàn</div>
+        <div class="rule-compact-row"><span class="f2-rule-dot info">i</span> Thanh toán liền mạch trong 30 phút (Hoàn nhanh 48H tối đa 100k/tháng)</div>
       </div>
 
       <button class="btn-primary" style="padding:12px;min-height:44px;font-size:13px;" onclick="App.launchShopeeSession(true)">Mở Shopee &amp; Bật theo dõi ↗</button>
@@ -1783,8 +1823,8 @@
       sc.verdict === 'no'
         ? (sc.isInvalidLink ? '—' : '0đ')
         : hasPrice
-        ? `${vnd(sc.estMin)} – ${vnd(sc.estMax)}`
-        : '2,5% – 6,6%';
+        ? formatRangeText(sc.estMin, sc.estMax)
+        : '2,5% – 6,6% (tối đa 10.400đ)';
 
     const shortlinkConfirmHtml = sc.needsSourceConfirm
       ? `<div style="display:flex;flex-direction:column;gap:7px;margin-bottom:10px;">
@@ -2191,7 +2231,7 @@
         productName: `${sc.title} (${vnd(finalPrice)})`,
         sub: 'Shopee',
         cb: estMid,
-        estLabel: `${vnd(estMin)} – ${vnd(estMax)}`,
+        estLabel: formatRangeText(estMin, estMax),
         status: 'tracking',
         step: 1,
         fast48h: true,
@@ -2209,7 +2249,7 @@
       saveState();
       render();
       if (S.pushPrefs.onLinkOpen) {
-        pushMoMoNotification('Đã bật theo dõi đơn Shopee', `Đơn ${newId} · Ước tính ${vnd(estMin)} – ${vnd(estMax)}.`, newId, 'info', 5000, true);
+        pushMoMoNotification('Đã bật theo dõi đơn Shopee', `Đơn ${newId} · Ước tính ${formatRangeText(estMin, estMax)}.`, newId, 'info', 5000, true);
       }
     },
 
@@ -2471,7 +2511,7 @@
         buyTime: formatDateTime(tsMs),
         reasonTitle: sc.verdictTitle || 'Link không đủ điều kiện hoàn tiền',
         reasonDetail: sc.verdictDesc || 'Link từ Shopee Video / Live / Giỏ hàng không áp dụng hoàn tiền.',
-        reasonRule: 'Quy định 01 & 02 · Không mua qua Shopee Live/Video hoặc Gộp giỏ.',
+        reasonRule: 'Quy định 01 & 02 · Không mua qua Shopee Live/Video hoặc hàng đã thêm sẵn vào giỏ.',
         ruleNum: '01',
         disputed: false,
         timeline: [
